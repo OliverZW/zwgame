@@ -1,0 +1,14 @@
+{
+  "name": "zwgame",
+  "uuid": "417b0577-da68-40cd-8367-e676a6a896fc",
+  "creator": {
+    "version": "3.8.8"
+  },
+  "scripts": {
+    "format": "prettier --write \"assets/**/*.{ts,js}\" --no-error-on-unmatched-pattern",
+    "format:check": "prettier --check \"assets/**/*.{ts,js}\" --no-error-on-unmatched-pattern"
+  },
+  "devDependencies": {
+    "prettier": "3.9.10"
+  }
+}

@@ -1,0 +1,8 @@
+# Only format game source code; resources and metadata must never be rewritten.
+**
+!assets/
+!assets/**/
+!assets/**/*.ts
+!assets/**/*.js
+assets/third/**
+**/*.meta
