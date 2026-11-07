@@ -1,0 +1,6 @@
+{
+  "language": "typescript",
+  "side": "client",
+  "input": "cfg",
+  "output": "../assets/resources/config"
+}

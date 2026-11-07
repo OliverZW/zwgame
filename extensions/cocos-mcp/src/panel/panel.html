@@ -1,0 +1,127 @@
+<div class="panel-shell">
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><path d="M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8Zm6 9v4" /></svg
+        ></span>
+        <div>
+          <h1>Cocos MCP</h1>
+          <p>Agent 连接服务</p>
+        </div>
+      </div>
+      <span class="live-note"><span></span>状态自动更新</span>
+    </header>
+
+    <section class="service-card" aria-label="MCP 服务状态">
+      <div class="service-info">
+        <span class="eyebrow">服务状态</span>
+        <div class="service-state" aria-live="polite">
+          <i id="led" data-phase="stopped"></i><strong id="label">正在读取…</strong>
+        </div>
+        <p>连接当前工程，让 Agent 直接操作编辑器。</p>
+      </div>
+      <button id="toggle" class="service-button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v9m-6.4-6.4a9 9 0 1 0 12.8 0" /></svg
+        ><span id="toggle-label">启动</span>
+      </button>
+      <p id="error" class="error-message" role="alert" hidden></p>
+    </section>
+
+    <div class="overview-grid">
+      <section class="surface agent-card" aria-label="MCP 会话连接情况">
+        <div class="card-heading">
+          <h2>MCP 会话连接</h2>
+          <span id="client-count" class="badge">等待接入</span>
+        </div>
+        <div id="agent-summary" class="agent-summary">
+          <span id="empty-icon" class="empty-icon" aria-hidden="true"
+            ><svg viewBox="0 0 32 32">
+              <rect x="5" y="5" width="9" height="9" rx="2" />
+              <rect x="18" y="18" width="9" height="9" rx="2" />
+              <path d="M19 8h4a2 2 0 0 1 2 2v4M13 24H9a2 2 0 0 1-2-2v-4m7-7 7 10" /></svg
+          ></span>
+          <h3 id="connection">正在读取连接情况…</h3>
+          <p id="hint"></p>
+          <p id="connect-help" class="empty-help">展开下方接入配置，将 MCP 添加到你的 Agent。</p>
+        </div>
+        <ul id="clients" class="client-list" aria-label="客户端列表"></ul>
+      </section>
+
+      <section class="surface environment-card" aria-label="运行环境">
+        <div class="card-heading">
+          <h2>运行环境</h2>
+          <span class="badge">本机</span>
+        </div>
+        <dl class="environment-list">
+          <div>
+            <dt>当前工程</dt>
+            <dd id="project" class="path">正在读取…</dd>
+          </div>
+          <div>
+            <dt>Node.js <span id="node-version" class="inline-version"></span></dt>
+            <dd id="runtime" class="path">正在读取…</dd>
+            <dd id="runtime-mode" class="field-note"></dd>
+          </div>
+          <div>
+            <dt>服务地址</dt>
+            <dd id="url" class="path">服务启动后显示</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <details class="settings">
+      <summary>
+        <span class="settings-title"
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6" /></svg
+          ><span>高级设置<span class="summary-note">接入配置与运行时设置</span></span></span
+        ><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m8 10 4 4 4-4" />
+        </svg>
+      </summary>
+      <div class="settings-grid">
+        <section class="setting-block">
+          <div class="section-label">
+            <span>01</span>
+            <h2>接入 Agent</h2>
+          </div>
+          <p class="description">复制连接配置，添加到客户端的 MCP 设置中。</p>
+          <div class="config-actions">
+            <button id="stdio" class="secondary">
+              复制 stdio 配置<span class="recommend">推荐</span></button
+            ><button id="http" class="secondary">复制 HTTP 配置</button>
+          </div>
+          <p id="copied" class="copy-feedback" role="status" aria-live="polite"></p>
+          <textarea
+            id="output"
+            aria-label="MCP 连接配置"
+            readonly
+            hidden
+            spellcheck="false"
+          ></textarea>
+          <p class="field-note">stdio 自动读取最新连接信息。HTTP 地址会随服务重启更新。</p>
+        </section>
+        <section class="setting-block">
+          <div class="section-label">
+            <span>02</span>
+            <h2>Node.js 设置</h2>
+          </div>
+          <p class="description">已自动发现运行环境，通常无需手动设置。</p>
+          <label for="node">手动指定路径 <span class="optional">可选</span></label
+          ><input
+            id="node"
+            placeholder="留空，使用自动发现的 Node.js"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="save" class="secondary save-button">保存设置并重启服务</button>
+        </section>
+      </div>
+    </details>
+    <footer>
+      <span>仅在本机提供连接 · 按工程隔离</span><span id="creator-version">Cocos Creator</span>
+    </footer>
+  </main>
+</div>

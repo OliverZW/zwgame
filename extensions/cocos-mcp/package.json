@@ -1,0 +1,103 @@
+{
+  "name": "cocos-mcp",
+  "version": "1.1.0",
+  "package_version": 2,
+  "title": "Cocos MCP",
+  "description": "Portable, token-efficient MCP tools for Cocos Creator 3.8.8",
+  "author": "Cocos MCP contributors",
+  "license": "MIT",
+  "main": "./dist/main.js",
+  "editor": ">=3.0.0 <4.0.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "config": "node dist/cli/client-config.cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx src/tooling/test.ts",
+    "format": "prettier --write \"{src,tests}/**/*.{ts,html,css}\"",
+    "format:check": "prettier --check \"{src,tests}/**/*.{ts,html,css}\"",
+    "build": "npm run typecheck && tsx src/tooling/build.ts"
+  },
+  "panels": {
+    "default": {
+      "title": "Cocos MCP",
+      "main": "./dist/panel.js",
+      "size": {
+        "width": 860,
+        "height": 680,
+        "min-width": 360,
+        "min-height": 320
+      }
+    }
+  },
+  "contributions": {
+    "scene": {
+      "script": "./dist/scene.js"
+    },
+    "menu": [
+      {
+        "path": "Extensions",
+        "label": "Cocos MCP",
+        "message": "open-panel"
+      }
+    ],
+    "messages": {
+      "open-panel": {
+        "methods": [
+          "openPanel"
+        ]
+      },
+      "status": {
+        "methods": [
+          "status"
+        ]
+      },
+      "start": {
+        "methods": [
+          "start"
+        ]
+      },
+      "stop": {
+        "methods": [
+          "stop"
+        ]
+      },
+      "configure": {
+        "methods": [
+          "configure"
+        ]
+      },
+      "client-config": {
+        "methods": [
+          "clientConfig"
+        ]
+      }
+    }
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ajv": "8.17.1",
+    "pngjs": "7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.25",
+    "@types/pngjs": "6.0.5",
+    "esbuild": "0.25.12",
+    "prettier": "3.6.2",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  },
+  "files": [
+    "dist/",
+    "src/",
+    "tests/",
+    "tsconfig.json",
+    ".editorconfig",
+    ".prettierrc.json",
+    ".prettierignore",
+    "README.md",
+    "API.md",
+    "TEST.md"
+  ]
+}
