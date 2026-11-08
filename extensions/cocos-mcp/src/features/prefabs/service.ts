@@ -17,7 +17,11 @@ import type { NodeRow } from "../nodes/types";
 import type { Documents } from "../scenes/documents";
 import type { SourceReferences } from "./references";
 import type { PrefabArgs } from "./requests";
+import { prefabTerrainGuard, prefabTreeTerrainGuard } from "./terrain-guard";
+import type { ProjectInput } from "../assets/input";
+import type { NodeTree } from "../nodes/types";
 export interface PrefabsDependencies {
+  input: ProjectInput["input"];
   asset: Assets["asset"];
   assetFileSnapshot: Assets["assetFileSnapshot"];
   batch: NodeBatch["batch"];
@@ -53,6 +57,7 @@ export class Prefabs {
       }
       await this.deps.switchGuard(a.dirtyPolicy);
       let value: Mutation | undefined, failure: Fault | undefined;
+      let sourceVerified = false;
       let stage = "open-source";
       try {
         if (
@@ -72,9 +77,25 @@ export class Prefabs {
           "Creator did not enter the requested Prefab source",
           { sourceAsset: info.uuid },
         );
+        const beforeSource = await this.deps.assetFileSnapshot(info.uuid);
         stage = "edit-and-save-source";
         value = await this.deps.batch(a.operations);
-        this.deps.persistence?.saved.add(info.uuid);
+        if (value.contentChanged) {
+          const afterSource = await this.deps.assetFileSnapshot(info.uuid);
+          check(
+            value.saved && beforeSource.hash !== afterSource.hash,
+            "PREFAB_SAVE_NOT_PERSISTED",
+            "Prefab source did not retain the live edit",
+            {
+              sourceAsset: info.uuid,
+              beforeHash: beforeSource.hash,
+              afterHash: afterSource.hash,
+            },
+          );
+          sourceVerified = true;
+        }
+        // NodeBatch/Documents record only actual saves. A no-op must not claim persistence.
+        value = { ...value, sourceVerified };
         stage = "source-references";
         value = await this.deps.sourceReferences(value, info.uuid);
       } catch (errorValue) {
@@ -86,7 +107,7 @@ export class Prefabs {
           previousAsset: previous,
         };
         if (value) {
-          error.details = { ...error.details, editSaved: true, editedAsset: info.uuid };
+          error.details = { ...error.details, editSaved: sourceVerified, editedAsset: info.uuid };
         }
         failure = error;
       }
@@ -111,7 +132,11 @@ export class Prefabs {
             failure.details = { ...failure.details, restoreError: error.message };
             throw failure;
           }
-          error.details = { editedAsset: info.uuid, editSaved: !!value, previousAsset: previous };
+          error.details = {
+            editedAsset: info.uuid,
+            editSaved: sourceVerified,
+            previousAsset: previous,
+          };
           throw error;
         }
       }
@@ -193,6 +218,9 @@ export class Prefabs {
       uuid = result2.objects?.[0]?.uuid;
     }
     await this.deps.locate(uuid);
+    prefabTerrainGuard(
+      this.deps.subtree(await this.deps.script("flatten"), requiredText(uuid), 10000),
+    );
     const result = await this.deps.scene("create-prefab", uuid, a.url);
     check(result !== false, "PREFAB_CREATION_FAILED", "Creator rejected Prefab creation");
     await this.deps.waitAssets();
@@ -208,6 +236,15 @@ export class Prefabs {
       "Create or save the active document before converting a node to a Prefab",
     );
     await this.deps.newUrl(requiredText(a.url), ".prefab");
+    if (a.node) {
+      await this.deps.locate(a.node);
+      prefabTerrainGuard(this.deps.subtree(await this.deps.script("flatten"), a.node, 10000));
+    } else {
+      // Resolve file input once so preflight and creation inspect the same tree.
+      const tree = a.file ? (this.deps.input(a.file) as NodeTree) : a.tree;
+      prefabTreeTerrainGuard(tree);
+      a = { ...a, tree, file: undefined };
+    }
     const sceneBefore = await this.deps.scene("query-scene-json"),
       checkpoint = await this.deps.script("historyCheckpoint");
     let value: Mutation | undefined;

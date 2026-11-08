@@ -1,5 +1,6 @@
 import type { DbReplies, EditorApi, SceneReplies, ScriptReplies } from "../types/editor";
 import { Fault } from "../shared/errors";
+import { unwrapSceneResult } from "../shared/scene-result";
 export class EditorGateway {
   private pending = new Map<
     number,
@@ -79,7 +80,16 @@ export class EditorGateway {
   db(message: string, ...args: unknown[]): Promise<unknown> {
     return this.req("asset-db", message, ...args);
   }
-  script<K extends keyof ScriptReplies>(method: K, ...args: unknown[]): Promise<ScriptReplies[K]> {
-    return this.req("scene", "execute-scene-script", { name: "cocos-mcp", method, args });
+  async script<K extends keyof ScriptReplies>(
+    method: K,
+    ...args: unknown[]
+  ): Promise<ScriptReplies[K]> {
+    return unwrapSceneResult(
+      await this.req<ScriptReplies[K]>("scene", "execute-scene-script", {
+        name: "cocos-mcp",
+        method,
+        args,
+      }),
+    );
   }
 }

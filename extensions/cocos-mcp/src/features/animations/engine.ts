@@ -12,6 +12,51 @@ import type {
   TrackSpec,
 } from "./requests";
 type Curve = cc.RealCurve | cc.QuatCurve | cc.ObjectCurve<unknown>;
+const KEY_TIME_EPSILON = 1e-6;
+function orderedKeys<T>(curve: { keyframes(): Iterable<[number, T]> }): Array<[number, T]> {
+  const pairs = Array.from(curve.keyframes()).sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < pairs.length; i++) {
+    check(
+      pairs[i][0] - pairs[i - 1][0] > KEY_TIME_EPSILON,
+      "DUPLICATE_KEYFRAME",
+      "Curve contains indistinguishable key times",
+      { time: pairs[i][0] },
+    );
+  }
+  return pairs;
+}
+function upsertSorted<T>(
+  curve: {
+    keyframes(): Iterable<[number, T]>;
+    assignSorted(times: readonly number[], values: T[]): void;
+  },
+  time: number,
+  value: T,
+) {
+  const pairs = Array.from(curve.keyframes()).filter(
+    ([t]) => Math.abs(t - time) > KEY_TIME_EPSILON,
+  );
+  pairs.push([time, value]);
+  pairs.sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < pairs.length; i++)
+    check(
+      pairs[i][0] - pairs[i - 1][0] > KEY_TIME_EPSILON,
+      "DUPLICATE_KEYFRAME",
+      "Curve contains indistinguishable key times",
+      { time: pairs[i][0] },
+    );
+  // Creator 3.8.8 addKeyFrame inserts middle keys at iNext - 1. Reassign through
+  // the public sorted API instead; preserve untouched key values and tangents.
+  curve.assignSorted(
+    pairs.map(([t]) => t),
+    pairs.map(([, v]) => v),
+  );
+}
+export function normalizeCurve(curve: Curve) {
+  if (curve instanceof cc.RealCurve) curve.assignSorted(orderedKeys(curve));
+  else if (curve instanceof cc.QuatCurve) curve.assignSorted(orderedKeys(curve));
+  else curve.assignSorted(orderedKeys(curve));
+}
 function index(value: number, length: number, label: string): number {
   check(
     Number.isInteger(value) && value >= 0 && value < length,
@@ -255,10 +300,6 @@ export async function put(
     );
   }
   time(key.time, duration);
-  const old = curve.indexOfKeyframe(key.time);
-  if (old >= 0) {
-    curve.removeKeyframe(old);
-  }
   if (curve instanceof cc.RealCurve) {
     const value = finite(key.value);
     const v: Partial<cc.RealKeyframeValue> = { value };
@@ -296,7 +337,7 @@ export async function put(
       );
       v.tangentWeightMode = key.tangentWeightMode;
     }
-    curve.addKeyFrame(key.time, v);
+    upsertSorted(curve, key.time, v);
   } else if (curve instanceof cc.QuatCurve) {
     check(
       !key.interpolation || ["constant", "slerp"].includes(key.interpolation),
@@ -313,7 +354,7 @@ export async function put(
       "INVALID_QUATERNION",
       "Quaternion must be normalized",
     );
-    curve.addKeyFrame(key.time, {
+    upsertSorted(curve, key.time, {
       value: new cc.Quat(x, y, z, w),
       interpolationMode:
         key.interpolation === "constant"
@@ -326,7 +367,7 @@ export async function put(
       "INVALID_INTERPOLATION",
       "Object curve supports constant interpolation",
     );
-    curve.addKeyFrame(key.time, await objectValue(key.value, track));
+    upsertSorted(curve, key.time, await objectValue(key.value, track));
   }
 }
 async function makeTrack(spec: TrackSpec, duration: number): Promise<cc.animation.Track> {
@@ -368,9 +409,17 @@ async function makeTrack(spec: TrackSpec, duration: number): Promise<cc.animatio
     channels.add(channel.index);
     const curve = curveAt(track, channel.index),
       times = new Set<number>();
+    let previousTime: number | undefined;
     for (const key of [...channel.keys].sort((a, b) => a.time - b.time)) {
-      check(!times.has(key.time), "DUPLICATE_KEYFRAME", "Duplicate channel time");
+      time(key.time, duration);
+      check(
+        !times.has(key.time) &&
+          (previousTime === undefined || key.time - previousTime > KEY_TIME_EPSILON),
+        "DUPLICATE_KEYFRAME",
+        "Duplicate channel time",
+      );
       times.add(key.time);
+      previousTime = key.time;
       await put(curve, key, track, duration);
     }
   }
@@ -537,6 +586,12 @@ export async function prepareAnimation(payload: AnimationPayload): Promise<Prepa
           curve instanceof cc.QuatCurve ||
           curve instanceof cc.ObjectCurve
         ) {
+          if (
+            payload.action !== "get" &&
+            ["real", "vector", "quat", "color", "size", "object"].includes(kind(track))
+          ) {
+            normalizeCurve(curve);
+          }
           for (const t of curve.times()) {
             time(t, clip.duration);
           }

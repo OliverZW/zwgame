@@ -127,6 +127,7 @@ export class OperationCoordinator {
             name !== "editor_status" &&
             name !== "query_assets" &&
             name !== "manage_assets" &&
+            !(name === "manage_terrain" && args.action !== "bind") &&
             !(name === "capture_prefab" && ["list", "delete"].includes(args.action || "")) &&
             !(name === "manage_scene" && args.action === "create")
           ) {

@@ -1,4 +1,5 @@
 import type { EditorArgs } from "../editor/requests";
+import type { TerrainArgs } from "../features/terrain/requests";
 import type { AnimationArgs } from "../features/animations/requests";
 import type { AssetArgs } from "../features/assets/requests";
 import type { NodeArgs } from "../features/nodes/requests";
@@ -6,6 +7,7 @@ import type { PrefabArgs } from "../features/prefabs/requests";
 import type { PreviewArgs } from "../features/preview/requests";
 import type { SceneArgs } from "../features/scenes/requests";
 export interface ToolArgsMap {
+  manage_terrain: TerrainArgs;
   editor_status: EditorArgs;
   find_nodes: NodeArgs;
   get_hierarchy: NodeArgs;

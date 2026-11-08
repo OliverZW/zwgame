@@ -1,4 +1,5 @@
 import * as fs from "node:fs";
+import { manageTerrain } from "../features/terrain/service";
 import { manageAnimation, type AnimationContext } from "../features/animations/service";
 import { AssetState } from "../features/assets/content-state";
 import { ProjectInput } from "../features/assets/input";
@@ -269,6 +270,9 @@ export function createAdapter(editor: EditorApi, project: string): OperationCoor
     },
   });
   const prefabs: Prefabs = new Prefabs({
+    get input() {
+      return projectInput.input.bind(projectInput);
+    },
     get asset() {
       return assets.asset.bind(assets);
     },
@@ -462,6 +466,7 @@ export function createAdapter(editor: EditorApi, project: string): OperationCoor
     (args, state) =>
       invoke(args as ToolArgsMap[K], state);
   const handlers: Record<ToolName, Handler> = {
+    manage_terrain: handler("manage_terrain", (a, s) => manageTerrain(animation, a, s)),
     editor_status: handler("editor_status", (a, s) => editorTools.editorStatus(a, s)),
     find_nodes: handler("find_nodes", (a, s) => nodeQueries.findNodes(a, s)),
     get_hierarchy: handler("get_hierarchy", (a, s) => nodeQueries.getHierarchy(a, s)),

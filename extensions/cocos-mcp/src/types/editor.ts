@@ -81,6 +81,9 @@ export interface DbReplies {
   "delete-asset": unknown;
 }
 export interface ScriptReplies {
+  editingContent: unknown;
+  importedTerrainInfo: import("../features/terrain/requests").ImportedTerrainInfo;
+  terrainWriteGuard: { safe: boolean };
   saveEditingTarget: { saved: boolean };
   prepareAnimation: import("../features/animations/requests").PreparedAnimation;
   flatten: NodeRow[];

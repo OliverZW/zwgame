@@ -1,4 +1,5 @@
 import Ajv from "ajv";
+import { toolDefinitions as terrainDefinitions } from "../features/terrain/schema";
 import { toolDefinitions as editorDefinitions } from "../editor/schema";
 import { toolDefinitions as animationsDefinitions } from "../features/animations/schema";
 import { toolDefinitions as assetsDefinitions } from "../features/assets/schema";
@@ -20,6 +21,7 @@ const ordered = new Map(
     ...assetsDefinitions,
     ...previewDefinitions,
     ...animationsDefinitions,
+    ...terrainDefinitions,
   ].map((tool) => [tool.name, tool]),
 );
 export const tools: ToolDefinition[] = [
@@ -41,6 +43,7 @@ export const tools: ToolDefinition[] = [
   "edit_history",
   "manage_assets",
   "manage_animation",
+  "manage_terrain",
 ].map((name) => ordered.get(name)!);
 export const instructions =
   "Use UUIDs, not ambiguous names. Writes auto-save. Use expectedRevision. Query " +
@@ -65,7 +68,7 @@ export function isWrite(name: string, raw: unknown) {
   if (readOnly.has(name)) {
     return false;
   }
-  if (name === "manage_animation") {
+  if (name === "manage_animation" || name === "manage_terrain") {
     return a.action !== "get";
   }
   if (name === "manage_assets") {

@@ -18,7 +18,22 @@ class Curve {
     this.values.splice(index, 1);
   }
   addKeyFrame(time: number, value: unknown) {
-    this.values.push({ time, value });
+    const next = this.values.findIndex((k) => k.time > time);
+    // Reproduce the 3.8.8 middle-insertion defect at the test boundary.
+    if (next < 0) this.values.push({ time, value });
+    else this.values.splice(Math.max(0, next - 1), 0, { time, value });
+  }
+  keyframes(): Array<[number, unknown]> {
+    return this.values.map((k) => [k.time, k.value]);
+  }
+  assignSorted(input: readonly number[] | Array<[number, unknown]>, values?: unknown[]) {
+    const times = values
+      ? (input as readonly number[])
+      : (input as Array<[number, unknown]>).map(([t]) => t);
+    const entries = values || (input as Array<[number, unknown]>).map(([, v]) => v);
+    if (times.length !== entries.length || times.some((t, i) => i > 0 && t <= times[i - 1]))
+      throw Error("Unsorted keyframes");
+    this.values = times.map((time, i) => ({ time, value: entries[i] }));
   }
 }
 export class RealCurve extends Curve {}

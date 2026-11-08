@@ -265,6 +265,9 @@ export class NodeEdits {
     depth: number = 0,
   ): Promise<string> {
     parent = parent || (await this.deps.script("flatten"))[0]?.uuid;
+    check(parent, "EDITOR_NOT_READY", "No editable root for node creation");
+    parent = await this.deps.resolveReference(parent);
+    await this.deps.locate(parent);
     check(
       tree && typeof tree === "object" && depth < 256,
       "INVALID_TREE",
@@ -282,6 +285,7 @@ export class NodeEdits {
     });
     const uuid = Array.isArray(created) ? idOf(created[0]) : idOf(created);
     check(uuid, "NODE_CREATION_FAILED", "Creator returned no node UUID");
+    await this.deps.locate(uuid);
     if (tree.id) {
       check(!ids[tree.id], "DUPLICATE_TEMP_ID", "Duplicate tree ID");
       ids[tree.id] = uuid;

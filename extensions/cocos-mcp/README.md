@@ -61,7 +61,7 @@ dist/           唯一的自有JS/CJS编译产物目录
 
 ## 能力与编辑约定
 
-共18个工具，覆盖状态、节点、组件、属性、场景、预制体、资源、材质、普通Animation、截图与受管理预览。工具速查、返回约定和示例见 [API.md](API.md)；完整参数以当前运行实例的tools/list为准，开发时按API中的链接查询对应Schema源码。
+共19个工具，覆盖状态、节点、组件、属性、场景、预制体、资源、材质、普通Animation、地形资源、截图与受管理预览。工具速查、返回约定和示例见 [API.md](API.md)；完整参数以当前运行实例的tools/list为准，开发时按API中的链接查询对应Schema源码。地形接口为首版实现，尚待 Creator 原生验收。
 
 使用UUID定位；写入附当前expectedRevision。stable是内容采样结果，不是编辑器锁。超时后使用operationId查询状态，不重复提交未知结果的写入。分页和resultHandle必须完整读取。
 

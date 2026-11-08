@@ -82,3 +82,8 @@ export function serializable(value: unknown) {
   }
   return EditorExtends.serialize(value);
 }
+export function editingContent() {
+  const node = root();
+  if (!node) throw new Error("EDITOR_NOT_READY: No editable root");
+  return serializable(node);
+}

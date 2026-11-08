@@ -1,6 +1,6 @@
 # MCP API 1.1.0
 
-18 个工具的速查与操作约定。完整参数、类型、条件必填项和嵌套结构以当前运行实例的 `tools/list` 为准；本文不重复保存 Schema。示例中的占位符需替换，示例不代表验收通过，功能状态见 [TEST.md](TEST.md)。
+19 个工具的速查与操作约定。完整参数、类型、条件必填项和嵌套结构以当前运行实例的 `tools/list` 为准；本文不重复保存 Schema。示例中的占位符需替换，示例不代表验收通过，功能状态见 [TEST.md](TEST.md)。
 
 ## 按需查询
 
@@ -15,6 +15,7 @@
 - 写入回执包含 `operationId`、`revision`、`context` 和稳定性观察。`savedAsset/savedAssets/savedType` 指实际保存目标，`sourceAsset` 指来源；删除分别使用 `deletedAssets/deletedFiles`。
 - 失败返回 MCP `isError` 与 `error.code/message/details`。超时后用 `edit_history({"action":"status","operationId":"<操作ID>"})` 查询，禁止盲目重复提交未知结果的写入。
 - 资产失败补偿与场景 undo 分开；仅在回执确认时认为已回滚。还原失败返回 `rollbackError`。
+- 预制体源批量编辑使用实时节点树检测变化；no-op不声称保存。sourceVerified仅表示已核对源文件内容哈希改变，不替代保存重开验收；未落盘返回PREFAB_SAVE_NOT_PERSISTED。
 - 原生请求超时返回 `EDITOR_REQUEST_TIMEOUT`，结果可能未知；此时 `editor_status` 可报告 `EDITOR_RECOVERY_REQUIRED` 和原生消息，暂停新操作直到原请求结束或重载恢复，不自动重发写入。预览未就绪时，`run_scene.status` 返回阶段或错误，不把初始化中当作玩法成功。
 
 ## 工具索引
@@ -41,6 +42,36 @@
 | `edit_history` | undo / redo / status | 必填 `action`；查询操作用 `operationId` |
 | `manage_assets` | create / read / write / copy / delete；`kind`: text / json / script / material | `asset/url/content`；材质创建用 `effect/technique` |
 | `manage_animation` | create / get / edit / copy / delete / bind / unbind | `asset/url/clip/changes`；编辑必填 `expectedClipRevision`，绑定用 `node/component` |
+| `manage_terrain` | create / get / edit / copy / delete / bind | `.terrain`资源；编辑必填`expectedTerrainRevision/changes`；[Schema](src/features/terrain/schema.ts) |
+
+### 地形首版接口
+
+仅支持 Creator 3.8.8 原生 V8 和默认空地形文件；历史版本拒绝写入，不自动转换。修改资源前须关闭所有正在编辑且引用该资产的场景/预制体，避免覆盖原生笔刷缓存。资产修改不进入场景 undo；共享资产的所有引用会受影响。光照图大小配置不包含烘焙。
+
+栅格有效值遵循引擎的Math.floor(value*100)/100，例如0.29实际为0.28。create/edit成功回执的config、get返回的config/size及笔刷计算均采用有效值；get的sourceTileSize保留文件原值，后续保存不会重复取整。verified的verificationScope为imported-config-and-buffer-sizes，表示已独立读取导入配置和缓冲长度，不代表渲染或完整数据内容已验收。
+
+活动地形编辑拒绝码为TERRAIN_ACTIVE_IN_SCENE，详情含asset/nodes。Creator 3.8.8禁止将含地形的节点转换为预制体，manage_prefab.create预检返回UNSUPPORTED_TERRAIN_PREFAB，不能通过此接口绕过原生限制。
+
+```json
+{"action":"create","url":"db://assets/Ground.terrain","config":{"tileSize":8,"blockCount":[1,1],"weightMapSize":128,"lightMapSize":128}}
+```
+
+先 get 取得 terrainRevision；edit 同时携带 expectedTerrainRevision 和项目 expectedRevision。changes 顺序应用，全部有效后才写入。
+
+```json
+{"action":"edit","asset":"<地形UUID>","expectedTerrainRevision":"<get返回值>","expectedRevision":"<项目revision>","changes":[{"op":"sculpt","mode":"raise","x":128,"y":128,"radius":48,"strength":4,"falloff":1}]}
+```
+
+- configure：设置四项管理参数；缩小会丢弃边界外数据，重叠顶点按索引保留，权重按块最近邻重采样。
+- heights：region + 行优先 values，精确设置高度，也用于高度数据导入；get part=heights 用于导出。高度单位米，精度1/128，范围[-256,255.9921875]。
+- sculpt：raise/lower/flatten/smooth；flatten必填height。raise/lower的strength为米，flatten/smooth为混合比例（建议0..1）。
+- layer/remove_layer：设置或删除全局纹理层；layer需slot、detailMap、normalMap（可空）、tileSize、roughness、metallic。纹理必须为Texture2D UUID。
+- block_layers：x/y为块索引，layers固定四槽，空槽=-1；重排同步重映射权重，删除槽的权重转移到首个保留层。
+- paint：slot必须已分配给所有笔刷涉及块，strength为0..1；每个像素四通道字节权重之和为255。
+- 笔刷x/y表示地形局部X/Z米坐标，radius为米；heights与weights的region则是各自网格的整数索引。每次区域读取、设置或笔刷包围区域至多65536点，资源上限32MiB。
+- get part=summary/heights/weights/layers/blocks；数据查询使用limit/cursor/maxBytes分页。bind向已有node添加cc.Terrain并绑定资源；已有组件改绑使用set_properties。
+
+本接口尚未在Creator内验收；原生重载、贴图依赖、渲染及碰撞刷新效果需要后续实测。
 
 ### 参数源码
 
@@ -146,7 +177,7 @@ path 是有序段数组：hierarchy 的 value 为相对节点路径，component 
 
 数值通道支持 constant、linear、cubic；可设置左右切线、权重及 tangentWeightMode（0..3）。四元数支持 constant/slerp，value={x,y,z,w} 必须归一化。对象曲线只支持 constant；值可为基本离散值、null 或 {"uuid":"...","type":"cc.SpriteFrame"} 等资产引用，type 为可选预期类型。SpriteFrame 目标会校验贴图帧类型。切线仅适用于数值通道。
 
-upsert_key 替换同时间点；初建通道的重复时间、重复通道拒绝。所有关键帧和事件必须落在 [0,duration]，缩短时长不自动删内容。可在同一 changes 中显式删除越界内容，再提交最终合法结果。
+upsert_key 替换同时间点（时间比较容差1e-6秒）；初建通道的重复时间、重复通道拒绝。写入通过assignSorted保证顺序，保留未改键值和切线；旧乱序曲线在写入时排序，重复键不能区分时拒绝，get不重排索引。所有关键帧和事件必须落在 [0,duration]，缩短时长不自动删内容。可在同一 changes 中显式删除越界内容，再提交最终合法结果。
 
 事件格式为 {"time":0.5,"func":"onStep","params":["left"]}。Creator 3.8.8 原生事件参数为字符串数组。编辑只保存事件，不调用事件函数；同一时间可以有多个事件。输出事件按时间排序。
 

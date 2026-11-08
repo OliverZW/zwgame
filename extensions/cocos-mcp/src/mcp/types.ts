@@ -22,6 +22,7 @@ export interface Schema {
   enum?: unknown[];
   allOf?: Schema[];
   anyOf?: Schema[];
+  oneOf?: Schema[];
   if?: Schema;
   then?: Schema;
   const?: unknown;

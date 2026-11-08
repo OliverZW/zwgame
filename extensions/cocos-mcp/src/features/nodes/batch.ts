@@ -84,7 +84,15 @@ export class NodeBatch {
         "Create or save a scene before node editing",
       );
       const rows = await this.deps.script("flatten");
-      const beforeJson = fingerprint(await this.deps.scene("query-scene-json"));
+      const prefab = String(await this.deps.scene("query-scene-mode")).includes("prefab");
+      // Prefab query-scene-json may reflect the saved proxy instead of the live
+      // tree. Include live serialization so new children cannot become no-ops.
+      const content = async () =>
+        fingerprint({
+          json: await this.deps.scene("query-scene-json"),
+          ...(prefab ? { live: await this.deps.script("editingContent") } : {}),
+        });
+      const beforeJson = await content();
       const historyCheckpoint = await this.deps.script("historyCheckpoint");
       const record = await this.deps.scene(
         "begin-recording",
@@ -133,7 +141,7 @@ export class NodeBatch {
         const error = caught(errorValue);
         try {
           await this.deps.scene("end-recording", record);
-          if (fingerprint(await this.deps.scene("query-scene-json")) !== beforeJson) {
+          if ((await content()) !== beforeJson) {
             await this.deps.scene("undo");
           }
           await this.deps.script("finishHistoryCheckpoint", historyCheckpoint, true);
@@ -143,7 +151,7 @@ export class NodeBatch {
         }
         throw error;
       }
-      const contentChanged = fingerprint(await this.deps.scene("query-scene-json")) !== beforeJson;
+      const contentChanged = (await content()) !== beforeJson;
       await this.deps.script("finishHistoryCheckpoint", historyCheckpoint, !contentChanged);
       if (contentChanged) {
         await this.deps.save();

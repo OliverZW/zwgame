@@ -1,6 +1,7 @@
 {
   "language": "typescript",
   "side": "client",
-  "input": "cfg",
-  "output": "../assets/resources/config"
+  "input": "config",
+  "bin_output": "../assets/resources/config",
+  "code_output": "../assets/third"
 }

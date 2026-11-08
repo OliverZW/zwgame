@@ -1,4 +1,5 @@
 import { prepareAnimation } from "../features/animations/engine";
+import { terrainWriteGuard, importedTerrainInfo } from "../features/terrain/engine";
 import { createMaterial } from "../features/materials/engine";
 import { reorder } from "../features/nodes/engine";
 import {
@@ -17,10 +18,14 @@ import {
   synchronizationState,
   saveEditingTarget,
 } from "./history";
-import { flatten, locate, root } from "./tree";
+import { flatten, locate, root, editingContent } from "./tree";
+import { sceneMethod } from "../shared/scene-result";
 export function load() {}
 export function unload() {}
-export const methods = {
+const handlers = {
+  editingContent,
+  importedTerrainInfo,
+  terrainWriteGuard,
   info() {
     return {
       root: root()?.uuid || null,
@@ -51,3 +56,9 @@ export const methods = {
   capture,
   prepareAnimation,
 };
+export const methods = Object.fromEntries(
+  Object.entries(handlers).map(([name, method]) => [
+    name,
+    sceneMethod(method as (...args: unknown[]) => unknown),
+  ]),
+);

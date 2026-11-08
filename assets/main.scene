@@ -28,7 +28,9 @@
     ],
     "_active": true,
     "_components": [],
-    "_prefab": null,
+    "_prefab": {
+      "__id__": 14
+    },
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
@@ -58,7 +60,7 @@
     },
     "autoReleaseAssets": false,
     "_globals": {
-      "__id__": 13
+      "__id__": 15
     },
     "_id": "b9de95b5-b52a-4f8f-a6d1-b07a1a9c1418"
   },
@@ -272,13 +274,16 @@
       },
       {
         "__id__": 12
+      },
+      {
+        "__id__": 13
       }
     ],
     "_prefab": null,
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 640,
-      "y": 360.00000000000006,
+      "y": 360,
       "z": 0
     },
     "_lrot": {
@@ -363,7 +368,7 @@
     "_priority": 1073741824,
     "_fov": 45,
     "_fovAxis": 0,
-    "_orthoHeight": 360.00000000000006,
+    "_orthoHeight": 387.75681341719076,
     "_near": 1,
     "_far": 2000,
     "_color": {
@@ -408,7 +413,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 1280,
-      "height": 720.0000000000001
+      "height": 720
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -464,30 +469,50 @@
     "_id": "40JMUJMlVE4pHKH/FwNdCl"
   },
   {
+    "__type__": "84b5eRJQLVFEp8RB/+h2tfA",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 7
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "_id": "78ht+H3fVEfaPKMtBT7bqf"
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": null,
+    "asset": null,
+    "fileId": "b9de95b5-b52a-4f8f-a6d1-b07a1a9c1418",
+    "instance": null,
+    "targetOverrides": null
+  },
+  {
     "__type__": "cc.SceneGlobals",
     "ambient": {
-      "__id__": 14
-    },
-    "shadows": {
-      "__id__": 15
-    },
-    "_skybox": {
       "__id__": 16
     },
-    "fog": {
+    "shadows": {
       "__id__": 17
     },
-    "octree": {
+    "_skybox": {
       "__id__": 18
     },
-    "skin": {
+    "fog": {
       "__id__": 19
     },
-    "lightProbeInfo": {
+    "octree": {
       "__id__": 20
     },
-    "postSettings": {
+    "skin": {
       "__id__": 21
+    },
+    "lightProbeInfo": {
+      "__id__": 22
+    },
+    "postSettings": {
+      "__id__": 23
     },
     "bakedWithStationaryMainLight": false,
     "bakedWithHighpLightmap": false
