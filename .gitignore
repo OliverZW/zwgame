@@ -25,3 +25,7 @@ node_modules/
 #//////////////////////////
 .idea/
 .agents/dev
+
+# Excel lock files
+~$*.[xX][lL][sS]
+~$*.[xX][lL][sS][xXmMbB]
