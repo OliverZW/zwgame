@@ -5,10 +5,15 @@
     "version": "3.8.8"
   },
   "scripts": {
-    "format": "prettier --write \"assets/**/*.{ts,js}\" --no-error-on-unmatched-pattern",
-    "format:check": "prettier --check \"assets/**/*.{ts,js}\" --no-error-on-unmatched-pattern"
+    "lint": "eslint \"assets/**/*.{ts,js}\"",
+    "format": "eslint \"assets/**/*.{ts,js}\" --fix --fix-type layout",
+    "format:check": "npm run lint"
   },
   "devDependencies": {
-    "prettier": "3.9.10"
+    "@eslint/js": "10.0.1",
+    "@stylistic/eslint-plugin": "6.0.1",
+    "eslint": "10.16.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
   }
 }
