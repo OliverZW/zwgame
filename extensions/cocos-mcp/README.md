@@ -1,6 +1,6 @@
-# Cocos MCP 1.1.0
+## 说明
 
-面向Cocos Creator 3.8.8，支持stdio和Streamable HTTP。自有源码全部为TypeScript；JavaScript运行文件只在dist中。
+Cocos MCP 1.1.0 面向 Cocos Creator 3.8.8，支持 stdio 和 Streamable HTTP。自有源码全部为 TypeScript，JavaScript 运行文件只在 `dist/` 中。
 
 当前源码严格类型检查与格式检查通过。当前未解决问题与待验收项记录在 [TEST.md](TEST.md)，该文件不保留已解决问题或历史通过记录。
 
@@ -36,26 +36,24 @@ Prettier与tsx均固定版本并写入锁文件。TypeScript启用strict。build
 
 ## 目录与职责
 
-~~~text
-src/
-  editor/       生命周期、消息网关、操作队列、稳定状态及回执
-  mcp/          HTTP/stdio、工具契约、注册、IPC与连接
-  features/
-    nodes/      节点、组件、属性、层级及批量事务
-    scenes/     场景与当前文档保存
-    prefabs/    源、实例、覆盖、转换及稳定引用
-    assets/     资源、导入器、文件输入与内容版本
-    materials/  材质编辑及原生材质创建
-    animations/ 动画资源、轨道、事件、绑定与原生序列化
-    preview/    运行预览和离屏截图
-  scene/        场景进程入口、树查询及原生历史
-  panel/        面板TS、HTML与CSS
-  shared/       校验、错误、文件边界、JSON、哈希与分页
-  types/        编辑器边界声明；vendor为原样引擎声明
-  cli/          连接配置生成
-  tooling/      TS构建入口
-dist/           唯一的自有JS/CJS编译产物目录
-~~~
+1. `src/` 存放扩展源码。
+   1. `editor/` 负责生命周期、消息网关、操作队列、稳定状态及回执。
+   2. `mcp/` 负责 HTTP、stdio、工具契约、注册、IPC 与连接。
+   3. `features/` 存放各项编辑与预览能力。
+      1. `nodes/` 负责节点、组件、属性、层级及批量事务。
+      2. `scenes/` 负责场景与当前文档保存。
+      3. `prefabs/` 负责源、实例、覆盖、转换及稳定引用。
+      4. `assets/` 负责资源、导入器、文件输入与内容版本。
+      5. `materials/` 负责材质编辑及原生材质创建。
+      6. `animations/` 负责动画资源、轨道、事件、绑定与原生序列化。
+      7. `preview/` 负责运行预览和离屏截图。
+   4. `scene/` 存放场景进程入口、树查询及原生历史。
+   5. `panel/` 存放面板 TypeScript、HTML 与 CSS。
+   6. `shared/` 负责校验、错误、文件边界、JSON、哈希与分页。
+   7. `types/` 存放编辑器边界声明，`vendor/` 保留原样引擎声明。
+   8. `cli/` 负责生成连接配置。
+   9. `tooling/` 存放 TypeScript 构建入口。
+2. `dist/` 是唯一的自有 JS 和 CJS 编译产物目录。
 
 操作协调器不再持有所有功能实现。功能服务通过明确的最小依赖接口协作；场景进程独立组装原生方法。旧lib、版本备份、脚本JS和平行转接实现已清理。
 
@@ -75,8 +73,7 @@ dist/           唯一的自有JS/CJS编译产物目录
 
 ## 许可证与第三方版权
 
-<details>
-<summary>扩展许可证（MIT）</summary>
+### 扩展许可证（MIT）
 
 ````text
 MIT License
@@ -102,10 +99,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
 
-</details>
-
-<details>
-<summary>Creator 3.8.8引擎声明许可证</summary>
+### Creator 3.8.8 引擎声明许可证
 
 厂商声明原样保存在src/types/vendor，遵循下列许可证。
 
@@ -135,8 +129,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ````
-
-</details>
 
 <!-- THIRD_PARTY_NOTICES:START -->
 <details>

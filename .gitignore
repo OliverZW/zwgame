@@ -24,7 +24,7 @@ node_modules/
 # WebStorm
 #//////////////////////////
 .idea/
-.agents/dev
+.agents/dev/
 
 # Excel lock files
 ~$*.[xX][lL][sS]

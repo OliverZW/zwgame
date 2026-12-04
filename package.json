@@ -5,8 +5,8 @@
     "version": "3.8.8"
   },
   "scripts": {
-    "lint": "eslint \"assets/**/*.{ts,js}\"",
-    "format": "eslint \"assets/**/*.{ts,js}\" --fix --fix-type layout",
+    "lint": "eslint \"assets/**/*.ts\"",
+    "format": "eslint \"assets/**/*.ts\" --fix --fix-type layout",
     "format:check": "npm run lint"
   },
   "devDependencies": {

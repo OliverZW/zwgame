@@ -56,15 +56,20 @@ export class GameCoordinator {
             const prefab: Prefab = await this.assets.loadPrefab('prefab/game/GameMain');
             if (this.disposed) { return; }
             await new Promise<void>((resolve, reject): void => {
-                director.preloadScene('game', null, (error: Error | null): void => {
-                    if (error) { reject(error); }
-                    else { resolve(); }
+                director.preloadScene('game', (error: Error | null): void => {
+                    if (error) { reject(error); } else { resolve(); }
                 });
             });
             if (this.disposed) { return; }
             prefab.addRef();
             retained = prefab;
-            GameSession.current = { config: this.config, countryId: id, gameMain: prefab, runtime: new GameRuntime() };
+            GameSession.current = {
+                config: this.config,
+                countryId: id,
+                gameMain: prefab,
+                runtime: new GameRuntime(),
+                personnel: this.config.createPersonnel(id),
+            };
             const started: boolean = director.loadScene('game', (error: Error | null): void => {
                 if (!error) { return; }
                 if (GameSession.current && GameSession.current.gameMain === prefab) { GameSession.current = null; }

@@ -1,48 +1,84 @@
-# MCP API 1.1.0
+## 说明
 
-19 个工具的速查与操作约定。完整参数、类型、条件必填项和嵌套结构以当前运行实例的 `tools/list` 为准；本文不重复保存 Schema。示例中的占位符需替换，示例不代表验收通过，功能状态见 [TEST.md](TEST.md)。
+Cocos MCP 1.1.0 的 19 个工具的速查与操作约定。完整参数、类型、条件必填项和嵌套结构以当前运行实例的 `tools/list` 为准；本文不重复保存 Schema。示例中的占位符需替换，示例不代表验收通过，功能状态见 [TEST.md](TEST.md)。
 
 ## 按需查询
 
-- 先按下表选择工具，再读取对应的操作说明；已有工具定义时，无需重复查询完整契约。
-- 开发时只查对应的 Schema 源码；运行实例的契约可通过 `editor_status({"topic":"contract"})` 查询，结果较大时须完整读取分页。
-- 文档与运行契约不一致时，先核对 `extensionVersion`、`installedVersion`、`schemaVersion`、`schemaHash`、`reloadRequired`；重编译后可能需要重载扩展并重新连接客户端。
+1. 先按[工具索引](#工具索引)选择工具，再读取对应的操作说明；已有工具定义时，无需重复查询完整契约。
+2. 开发时只查对应的 Schema 源码；运行实例的契约可通过 `editor_status({"topic":"contract"})` 查询，结果较大时须完整读取分页。
+3. 文档与运行契约不一致时，先核对 `extensionVersion`、`installedVersion`、`schemaVersion`、`schemaHash`、`reloadRequired`；重编译后可能需要重载扩展并重新连接客户端。
 
 ## 通用约定
 
-- 使用 UUID 或工具明确支持的资源 URL 定位；写入附最近读取的 `expectedRevision`，版本冲突不执行写入。稳定性是内容采样结果，不是编辑器锁。
-- 支持分页的读取使用 `cursor/limit/fields/maxBytes`，以各工具 Schema 为准。默认响应预算 8192 字节，范围 1024..65536。大结果返回 `resultHandle`，通过 `editor_status` 读取，并跟随 `cursor` 至结束。
-- 写入回执包含 `operationId`、`revision`、`context` 和稳定性观察。`savedAsset/savedAssets/savedType` 指实际保存目标，`sourceAsset` 指来源；删除分别使用 `deletedAssets/deletedFiles`。
-- 失败返回 MCP `isError` 与 `error.code/message/details`。超时后用 `edit_history({"action":"status","operationId":"<操作ID>"})` 查询，禁止盲目重复提交未知结果的写入。
-- 资产失败补偿与场景 undo 分开；仅在回执确认时认为已回滚。还原失败返回 `rollbackError`。
-- 预制体源批量编辑使用实时节点树检测变化；no-op不声称保存。sourceVerified仅表示已核对源文件内容哈希改变，不替代保存重开验收；未落盘返回PREFAB_SAVE_NOT_PERSISTED。
-- 原生请求超时返回 `EDITOR_REQUEST_TIMEOUT`，结果可能未知；此时 `editor_status` 可报告 `EDITOR_RECOVERY_REQUIRED` 和原生消息，暂停新操作直到原请求结束或重载恢复，不自动重发写入。预览未就绪时，`run_scene.status` 返回阶段或错误，不把初始化中当作玩法成功。
+1. 使用 UUID 或工具明确支持的资源 URL 定位；写入附最近读取的 `expectedRevision`，版本冲突不执行写入。稳定性是内容采样结果，不是编辑器锁。
+2. 支持分页的读取使用 `cursor/limit/fields/maxBytes`，以各工具 Schema 为准。默认响应预算 8192 字节，范围 1024..65536。大结果返回 `resultHandle`，通过 `editor_status` 读取，并跟随 `cursor` 至结束。
+3. 写入回执包含 `operationId`、`revision`、`context` 和稳定性观察。`savedAsset/savedAssets/savedType` 指实际保存目标，`sourceAsset` 指来源；删除分别使用 `deletedAssets/deletedFiles`。
+4. 失败返回 MCP `isError` 与 `error.code/message/details`。超时后用 `edit_history({"action":"status","operationId":"<操作ID>"})` 查询，禁止盲目重复提交未知结果的写入。
+5. 资产失败补偿与场景 undo 分开；仅在回执确认时认为已回滚。还原失败返回 `rollbackError`。
+6. 预制体源批量编辑使用实时节点树检测变化；no-op不声称保存。sourceVerified仅表示已核对源文件内容哈希改变，不替代保存重开验收；未落盘返回PREFAB_SAVE_NOT_PERSISTED。
+7. 原生请求超时返回 `EDITOR_REQUEST_TIMEOUT`，结果可能未知；此时 `editor_status` 可报告 `EDITOR_RECOVERY_REQUIRED` 和原生消息，暂停新操作直到原请求结束或重载恢复，不自动重发写入。预览未就绪时，`run_scene.status` 返回阶段或错误，不把初始化中当作玩法成功。
 
 ## 工具索引
 
-下表列出用途和主要入口，不替代各 action 的条件必填规则。
+以下各项列出工具用途和主要输入。各 action 的条件必填规则以运行契约为准。
 
-| 工具 | 用途 / action | 主要输入 |
-|---|---|---|
-| `editor_status` | `topic`: status / components / ui / diagnostics / contract | 组件检索用 `search`；大结果用 `resultHandle` |
-| `find_nodes` | 按 UUID、名称、路径或组件查找节点 | `uuid/name/path/component`，可限制 `root` |
-| `get_hierarchy` | 层级分页及增量读取 | `root`、`depth`、`sinceRevision` |
-| `inspect_properties` | 节点或组件 Inspector 属性及类型 | 必填 `uuid`；可选 `paths/includeSchema` |
-| `edit_nodes` | create / delete / duplicate / rename / active / parent / reorder / layer / select / focus | 单项 action 或 `edits`；创建可用 `tree/file` |
-| `edit_components` | 添加、删除、重置组件 | 必填 `edits` |
-| `set_properties` | 设置或重置序列化属性 | 必填 `edits`；先查询实际属性类型 |
-| `manage_scene` | create / open / save / save_as / close / configure / delete | `asset/url`、`mode`、`dirtyPolicy`、`edits`、`force` |
-| `manage_prefab` | create / open / edit / save / copy / delete / instantiate / unpack | `asset/url/node/parent/tree/file/operations`；`restoreTarget` 默认 true |
-| `edit_prefab_overrides` | query / apply / revert / apply_removed_component / revert_removed_component | 必填 `action/node`；移除组件覆盖使用 `fileId` |
-| `query_assets` | `mode`: search / info / meta / users / dependencies | `asset/pattern/type` |
-| `edit_asset_properties` | get / set / refresh；`kind`: importer / material | 必填 `action/asset`；`paths/includeSchema/edits` |
-| `capture_prefab` | capture（默认）/ list / delete | `asset`、`mode`、尺寸、相机、透明背景；删除用 `file` |
-| `run_scene` | start / refresh / status / stop / logs / inspect / assert / capture / input | `asset/mode`；观察用 `node/component/path`，断言用 `checks` |
-| `apply_edits` | 节点、组件、属性批量事务 | `operations` 或 `file` |
-| `edit_history` | undo / redo / status | 必填 `action`；查询操作用 `operationId` |
-| `manage_assets` | create / read / write / copy / delete；`kind`: text / json / script / material | `asset/url/content`；材质创建用 `effect/technique` |
-| `manage_animation` | create / get / edit / copy / delete / bind / unbind | `asset/url/clip/changes`；编辑必填 `expectedClipRevision`，绑定用 `node/component` |
-| `manage_terrain` | create / get / edit / copy / delete / bind | `.terrain`资源；编辑必填`expectedTerrainRevision/changes`；[Schema](src/features/terrain/schema.ts) |
+1. **`editor_status`**
+   1. **用途 / action** `topic`: status / components / ui / diagnostics / contract
+   2. **主要输入** 组件检索用 `search`；大结果用 `resultHandle`
+2. **`find_nodes`**
+   1. **用途 / action** 按 UUID、名称、路径或组件查找节点
+   2. **主要输入** `uuid/name/path/component`，可限制 `root`
+3. **`get_hierarchy`**
+   1. **用途 / action** 层级分页及增量读取
+   2. **主要输入** `root`、`depth`、`sinceRevision`
+4. **`inspect_properties`**
+   1. **用途 / action** 节点或组件 Inspector 属性及类型
+   2. **主要输入** 必填 `uuid`；可选 `paths/includeSchema`
+5. **`edit_nodes`**
+   1. **用途 / action** create / delete / duplicate / rename / active / parent / reorder / layer / select / focus
+   2. **主要输入** 单项 action 或 `edits`；创建可用 `tree/file`
+6. **`edit_components`**
+   1. **用途 / action** 添加、删除、重置组件
+   2. **主要输入** 必填 `edits`
+7. **`set_properties`**
+   1. **用途 / action** 设置或重置序列化属性
+   2. **主要输入** 必填 `edits`；先查询实际属性类型
+8. **`manage_scene`**
+   1. **用途 / action** create / open / save / save_as / close / configure / delete
+   2. **主要输入** `asset/url`、`mode`、`dirtyPolicy`、`edits`、`force`
+9. **`manage_prefab`**
+   1. **用途 / action** create / open / edit / save / copy / delete / instantiate / unpack
+   2. **主要输入** `asset/url/node/parent/tree/file/operations`；`restoreTarget` 默认 true
+10. **`edit_prefab_overrides`**
+    1. **用途 / action** query / apply / revert / apply_removed_component / revert_removed_component
+    2. **主要输入** 必填 `action/node`；移除组件覆盖使用 `fileId`
+11. **`query_assets`**
+    1. **用途 / action** `mode`: search / info / meta / users / dependencies
+    2. **主要输入** `asset/pattern/type`
+12. **`edit_asset_properties`**
+    1. **用途 / action** get / set / refresh；`kind`: importer / material
+    2. **主要输入** 必填 `action/asset`；`paths/includeSchema/edits`
+13. **`capture_prefab`**
+    1. **用途 / action** capture（默认）/ list / delete
+    2. **主要输入** `asset`、`mode`、尺寸、相机、透明背景；删除用 `file`
+14. **`run_scene`**
+    1. **用途 / action** start / refresh / status / stop / logs / inspect / assert / capture / input
+    2. **主要输入** `asset/mode`；观察用 `node/component/path`，断言用 `checks`
+15. **`apply_edits`**
+    1. **用途 / action** 节点、组件、属性批量事务
+    2. **主要输入** `operations` 或 `file`
+16. **`edit_history`**
+    1. **用途 / action** undo / redo / status
+    2. **主要输入** 必填 `action`；查询操作用 `operationId`
+17. **`manage_assets`**
+    1. **用途 / action** create / read / write / copy / delete；`kind`: text / json / script / material
+    2. **主要输入** `asset/url/content`；材质创建用 `effect/technique`
+18. **`manage_animation`**
+    1. **用途 / action** create / get / edit / copy / delete / bind / unbind
+    2. **主要输入** `asset/url/clip/changes`；编辑必填 `expectedClipRevision`，绑定用 `node/component`
+19. **`manage_terrain`**
+    1. **用途 / action** create / get / edit / copy / delete / bind
+    2. **主要输入** `.terrain`资源；编辑必填`expectedTerrainRevision/changes`；[Schema](src/features/terrain/schema.ts)
 
 ### 地形首版接口
 
@@ -62,38 +98,36 @@
 {"action":"edit","asset":"<地形UUID>","expectedTerrainRevision":"<get返回值>","expectedRevision":"<项目revision>","changes":[{"op":"sculpt","mode":"raise","x":128,"y":128,"radius":48,"strength":4,"falloff":1}]}
 ```
 
-- configure：设置四项管理参数；缩小会丢弃边界外数据，重叠顶点按索引保留，权重按块最近邻重采样。
-- heights：region + 行优先 values，精确设置高度，也用于高度数据导入；get part=heights 用于导出。高度单位米，精度1/128，范围[-256,255.9921875]。
-- sculpt：raise/lower/flatten/smooth；flatten必填height。raise/lower的strength为米，flatten/smooth为混合比例（建议0..1）。
-- layer/remove_layer：设置或删除全局纹理层；layer需slot、detailMap、normalMap（可空）、tileSize、roughness、metallic。纹理必须为Texture2D UUID。
-- block_layers：x/y为块索引，layers固定四槽，空槽=-1；重排同步重映射权重，删除槽的权重转移到首个保留层。
-- paint：slot必须已分配给所有笔刷涉及块，strength为0..1；每个像素四通道字节权重之和为255。
-- 笔刷x/y表示地形局部X/Z米坐标，radius为米；heights与weights的region则是各自网格的整数索引。每次区域读取、设置或笔刷包围区域至多65536点，资源上限32MiB。
-- get part=summary/heights/weights/layers/blocks；数据查询使用limit/cursor/maxBytes分页。bind向已有node添加cc.Terrain并绑定资源；已有组件改绑使用set_properties。
+1. configure：设置四项管理参数；缩小会丢弃边界外数据，重叠顶点按索引保留，权重按块最近邻重采样。
+2. heights：region + 行优先 values，精确设置高度，也用于高度数据导入；get part=heights 用于导出。高度单位米，精度1/128，范围[-256,255.9921875]。
+3. sculpt：raise/lower/flatten/smooth；flatten必填height。raise/lower的strength为米，flatten/smooth为混合比例（建议0..1）。
+4. layer/remove_layer：设置或删除全局纹理层；layer需slot、detailMap、normalMap（可空）、tileSize、roughness、metallic。纹理必须为Texture2D UUID。
+5. block_layers：x/y为块索引，layers固定四槽，空槽=-1；重排同步重映射权重，删除槽的权重转移到首个保留层。
+6. paint：slot必须已分配给所有笔刷涉及块，strength为0..1；每个像素四通道字节权重之和为255。
+7. 笔刷x/y表示地形局部X/Z米坐标，radius为米；heights与weights的region则是各自网格的整数索引。每次区域读取、设置或笔刷包围区域至多65536点，资源上限32MiB。
+8. get part=summary/heights/weights/layers/blocks；数据查询使用limit/cursor/maxBytes分页。bind向已有node添加cc.Terrain并绑定资源；已有组件改绑使用set_properties。
 
 本接口尚未在Creator内验收；原生重载、贴图依赖、渲染及碰撞刷新效果需要后续实测。
 
 ### 参数源码
 
-| 功能 | Schema |
-|---|---|
-| 状态与契约 | [editor](src/editor/schema.ts) |
-| 节点、组件、属性、批量、历史 | [nodes](src/features/nodes/schema.ts) |
-| 场景 | [scenes](src/features/scenes/schema.ts) |
-| 预制体及覆盖 | [prefabs](src/features/prefabs/schema.ts) |
-| 资源与材质 | [assets](src/features/assets/schema.ts) |
-| 截图与运行预览 | [preview](src/features/preview/schema.ts) |
-| 动画与绑定 | [animations](src/features/animations/schema.ts) |
+1. **状态与契约** [editor](src/editor/schema.ts)
+2. **节点、组件、属性、批量、历史** [nodes](src/features/nodes/schema.ts)
+3. **场景** [scenes](src/features/scenes/schema.ts)
+4. **预制体及覆盖** [prefabs](src/features/prefabs/schema.ts)
+5. **资源与材质** [assets](src/features/assets/schema.ts)
+6. **截图与运行预览** [preview](src/features/preview/schema.ts)
+7. **动画与绑定** [animations](src/features/animations/schema.ts)
 
 ## 操作行为与示例
 
-- apply_edits仅支持edit_nodes/edit_components/set_properties，按顺序执行，$id引用同次创建对象；字面量$前缀使用$$。失败尝试回滚场景和历史，写入自动保存。
-- manage_prefab.edit默认恢复原目标；restoreTarget=false显式留在源编辑上下文。返回mcp-ref为资产范围引用，liveUuid仅供诊断。转换和引用修复组成单个撤销单元，资源文件不会因场景undo自动删除。
-- select/focus不保存内容；topic=ui提供实际选择和相机参数，不宣称目标已在视口可见。
-- importer只修改已有userData路径，syncNodeName为只读派生字段；导入后回读失配明确失败并尝试补偿。refresh支持UUID与项目URL，尚未登记的新文件使用URL。
-- capture_prefab默认action=capture，2D取景支持手动camera优先；list/delete只操作本扩展生成的截图。
-- run_scene默认mode=browser为扩展拥有的隔离窗口；editor支持start/refresh/stop；external不支持关闭用户浏览器和运行时观察。assert只验证checks中的条件，不把启动成功当作玩法正确。
-- 删除被引用场景必须显式设置 force；当前活动编辑目标不能删除。
+1. apply_edits仅支持edit_nodes/edit_components/set_properties，按顺序执行，$id引用同次创建对象；字面量$前缀使用$$。失败尝试回滚场景和历史，写入自动保存。
+2. manage_prefab.edit默认恢复原目标；restoreTarget=false显式留在源编辑上下文。返回mcp-ref为资产范围引用，liveUuid仅供诊断。转换和引用修复组成单个撤销单元，资源文件不会因场景undo自动删除。
+3. select/focus不保存内容；topic=ui提供实际选择和相机参数，不宣称目标已在视口可见。
+4. importer只修改已有userData路径，syncNodeName为只读派生字段；导入后回读失配明确失败并尝试补偿。refresh支持UUID与项目URL，尚未登记的新文件使用URL。
+5. capture_prefab默认action=capture，2D取景支持手动camera优先；list/delete只操作本扩展生成的截图。
+6. run_scene默认mode=browser为扩展拥有的隔离窗口；editor支持start/refresh/stop；external不支持关闭用户浏览器和运行时观察。assert只验证checks中的条件，不把启动成功当作玩法正确。
+7. 删除被引用场景必须显式设置 force；当前活动编辑目标不能删除。
 
 ### 材质读取与修改
 
@@ -125,14 +159,24 @@
 
 manage_animation.action：
 
-| action | 必填项 | 行为 |
-|---|---|---|
-| create | url | 创建新的 .anim；可附 clip 和 changes |
-| get | asset | 读取摘要、轨道、关键帧或事件 |
-| edit | asset、expectedClipRevision、changes | 顺序编辑，整体提交 |
-| copy | asset、url | 复制为新 .anim |
-| delete | asset | 引用/活动目标检查后删除；force 必须显式 |
-| bind / unbind | asset，node 或 component | 绑定/解除 cc.Animation 剪辑 |
+1. **create**
+   1. **必填项** url
+   2. **行为** 创建新的 .anim；可附 clip 和 changes
+2. **get**
+   1. **必填项** asset
+   2. **行为** 读取摘要、轨道、关键帧或事件
+3. **edit**
+   1. **必填项** asset、expectedClipRevision、changes
+   2. **行为** 顺序编辑，整体提交
+4. **copy**
+   1. **必填项** asset、url
+   2. **行为** 复制为新 .anim
+5. **delete**
+   1. **必填项** asset
+   2. **行为** 引用/活动目标检查后删除；force 必须显式
+6. **bind / unbind**
+   1. **必填项** asset，node 或 component
+   2. **行为** 绑定/解除 cc.Animation 剪辑
 
 只接受独立 .anim；导入模型内的 @ 子资源不接受写入。URL 不允许覆盖既有资源。asset 是 UUID 或项目资源 URL。
 
@@ -146,10 +190,10 @@ manage_animation.action：
 
 get 的 part 默认 summary，返回 clip、trackCount、eventCount、clipRevision 和项目 revision。
 
-- part=tracks：轨道索引、类型、结构化目标路径、支持状态、通道和关键帧数量。
-- part=keys：关键帧及所属 track/channel；可按 track、channel 筛选。
-- part=events：事件索引、秒数、函数名与参数。
-- 结果采用 cursor/limit/maxBytes/resultHandle，按通用分页读取完整。
+1. part=tracks：轨道索引、类型、结构化目标路径、支持状态、通道和关键帧数量。
+2. part=keys：关键帧及所属 track/channel；可按 track、channel 筛选。
+3. part=events：事件索引、秒数、函数名与参数。
+4. 结果采用 cursor/limit/maxBytes/resultHandle，按通用分页读取完整。
 
 每次 edit 都要求最近 get 返回的 expectedClipRevision，防止轨道或关键帧索引已经变动。与项目级 expectedRevision 可同时使用。单次 changes 内索引指向前面操作执行后的当前结构。
 
@@ -159,17 +203,15 @@ get 的 part 默认 summary，返回 clip、trackCount、eventCount、clipRevisi
 
 ### 轨道、关键帧与事件
 
-| changes.op | 参数 |
-|---|---|
-| configure | clip |
-| add_track | track |
-| set_track | index、track，完整替换指定轨道 |
-| remove_track | index |
-| upsert_key | index、channel、key |
-| remove_key | index、channel、keyIndex |
-| add_event | event |
-| set_event | index、event |
-| remove_event | index |
+1. **configure** clip
+2. **add_track** track
+3. **set_track** index、track，完整替换指定轨道
+4. **remove_track** index
+5. **upsert_key** index、channel、key
+6. **remove_key** index、channel、keyIndex
+7. **add_event** event
+8. **set_event** index、event
+9. **remove_event** index
 
 轨道 kind 支持 real、vector（2/3/4维）、quat、color、size、object。通道索引分别对应标量、向量分量、RGBA、宽高或单个对象曲线。初建轨道的 channels 可省略。
 

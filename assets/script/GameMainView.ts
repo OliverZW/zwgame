@@ -1,6 +1,8 @@
-import { Button, Camera, instantiate, isValid, Label, Node, Toggle, UITransform, Vec3 } from 'cc';
+import { Button, Camera, Color, instantiate, isValid, Label, Node, Toggle, UITransform, Vec3 } from 'cc';
 import { GameView } from './UIManager';
 import { GameRuntime } from './GameRuntime';
+import { Personnel } from './Personnel';
+import { PersonnelView } from './PersonnelView';
 import { button, child, label } from './ViewNodes';
 
 export class GameMainView implements GameView {
@@ -12,6 +14,8 @@ export class GameMainView implements GameView {
     private affairsPanel: Node | null = null;
     private affairsTitle: Label | null = null;
     private affairsBody: Label | null = null;
+    private personnelView: PersonnelView | null = null;
+    private personnelButton: Node | null = null;
     private trackerBody: Node | null = null;
     private trackerCaption: Label | null = null;
     private timeState: Label | null = null;
@@ -31,6 +35,8 @@ export class GameMainView implements GameView {
         private readonly onExit: () => void,
         private readonly onHexGridChange: (visible: boolean) => void,
         private readonly runtime: GameRuntime,
+        private readonly personnel: Personnel,
+        private readonly cityName: (id: number) => string | undefined,
     ) {}
 
     public prepare(root: Node): void {
@@ -73,14 +79,25 @@ export class GameMainView implements GameView {
         this.affairsPanel = child(root, 'AffairsPanel');
         this.affairsTitle = label(this.affairsPanel, 'Title');
         this.affairsBody = label(this.affairsPanel, 'Body');
-        this.panels.push(ranking, this.affairsPanel, city);
+        const sidebar: Node = child(root, 'SideBar');
+        const personButton: Node = this.addPersonnelButton(sidebar);
+        this.personnelButton = personButton;
+        const personnelView: PersonnelView = new PersonnelView(this.affairsPanel, personButton, this.personnel, this.cityName);
+        this.personnelView = personnelView;
+        this.panels.push(ranking, this.affairsPanel, city, personnelView.panel);
         this.closePanels();
         this.bind(this.topBar, 'CountryButton', (): void => { this.togglePanel(ranking); });
         for (const panel of this.panels) {
-            this.bind(panel, 'CloseButton', (): void => { panel.active = false; });
+            this.bind(panel, 'CloseButton', (): void => {
+                panel.active = false;
+                this.refreshPersonnelButton();
+            });
         }
 
-        const sidebar: Node = child(root, 'SideBar');
+        this.bind(sidebar, 'PersonnelButton', (): void => {
+            this.togglePanel(personnelView.panel);
+            personnelView.refresh();
+        });
         this.bind(sidebar, 'InternalButton', (): void => { this.showAffairs('内政', '政务　—\n\n政策　—\n\n国家事务　—'); });
         this.bind(sidebar, 'CitiesButton', (): void => { this.togglePanel(city); });
         this.bind(sidebar, 'MilitaryButton', (): void => { this.showAffairs('军事', '军队　—\n\n征募　—\n\n驻防　—'); });
@@ -100,6 +117,7 @@ export class GameMainView implements GameView {
         for (const name of ['TopBar', 'SideBar', 'TrackerHeader', 'TrackerBody', 'MapModes', 'RankingPanel', 'AffairsPanel', 'CityPanel', 'DebugHeader', 'DebugPanel']) {
             this.inputBlockers.push(child(root, name));
         }
+        this.inputBlockers.push(personnelView.panel);
     }
 
     public dispose(): void {
@@ -115,6 +133,8 @@ export class GameMainView implements GameView {
         this.affairsPanel = null;
         this.affairsTitle = null;
         this.affairsBody = null;
+        this.personnelView = null;
+        this.personnelButton = null;
         this.trackerBody = null;
         this.trackerCaption = null;
         this.timeState = null;
@@ -170,6 +190,7 @@ export class GameMainView implements GameView {
             this.displayedDay = this.runtime.elapsedDays;
             if (this.dateCaption) { this.dateCaption.string = `${this.runtime.year}年${this.runtime.month}月${this.runtime.day}日`; }
         }
+        this.personnelView?.refresh();
         if (this.displayedPaused === this.runtime.paused && this.displayedSpeed === this.runtime.speed) { return; }
         this.displayedPaused = this.runtime.paused;
         this.displayedSpeed = this.runtime.speed;
@@ -179,12 +200,14 @@ export class GameMainView implements GameView {
 
     private closePanels(): void {
         for (const panel of this.panels) { panel.active = false; }
+        this.refreshPersonnelButton();
     }
 
     private togglePanel(panel: Node): void {
         const show: boolean = !panel.active;
         this.closePanels();
         panel.active = show;
+        this.refreshPersonnelButton();
         if (show) { this.collapseTracker(); }
     }
 
@@ -201,5 +224,32 @@ export class GameMainView implements GameView {
     private collapseTracker(): void {
         if (this.trackerBody) { this.trackerBody.active = false; }
         if (this.trackerCaption) { this.trackerCaption.string = '事务追踪 ▸'; }
+    }
+
+    private addPersonnelButton(sidebar: Node): Node {
+        const template: Node = child(sidebar, 'CitiesButton');
+        const next: Node = child(sidebar, 'MilitaryButton');
+        const gap: number = template.position.y - next.position.y;
+        const position: number = next.position.y;
+        const transform: UITransform | null = sidebar.getComponent(UITransform);
+        transform?.setContentSize(transform.width, transform.height + gap);
+        for (const node of sidebar.children) {
+            node.setPosition(node.position.x, node.position.y + (node.position.y > position ? gap : -gap) / 2, node.position.z);
+        }
+        const entry: Node = instantiate(template);
+        entry.name = 'PersonnelButton';
+        entry.parent = sidebar;
+        entry.setSiblingIndex(next.getSiblingIndex());
+        entry.setPosition(template.position.x, position + gap / 2, template.position.z);
+        label(entry, 'Label').string = '人物';
+        return entry;
+    }
+
+    private refreshPersonnelButton(): void {
+        if (this.personnelButton) {
+            label(this.personnelButton, 'Label').color = this.personnelView?.panel.active
+                ? new Color(255, 219, 139)
+                : Color.WHITE;
+        }
     }
 }

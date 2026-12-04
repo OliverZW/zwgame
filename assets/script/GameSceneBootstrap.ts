@@ -1,6 +1,7 @@
 import { _decorator, Camera, Component, director, game, Game, Mat4, MeshRenderer, Node, Prefab, Size, Terrain, Vec3 } from 'cc';
 import { CityRow, CountryRow } from '../third/config';
 import { GameMainView } from './GameMainView';
+import { GameRuntime } from './GameRuntime';
 import { GameSession, GameSessionData } from './GameSession';
 import { ResourceManager } from './ResourceManager';
 import { UIManager } from './UIManager';
@@ -26,6 +27,9 @@ export class GameSceneBootstrap extends Component {
     private simulationReady: boolean = false;
     private applicationHidden: boolean = false;
     private skipNextTick: boolean = false;
+    private readonly settlePersonnelDay: (runtime: GameRuntime) => void = (runtime: GameRuntime): void => {
+        this.session?.personnel.settleArrivals(runtime.elapsedDays);
+    };
 
     protected onLoad(): void {
         const session: GameSessionData | null = GameSession.current;
@@ -69,7 +73,7 @@ export class GameSceneBootstrap extends Component {
                 void this.returnToMenu();
             }, (visible: boolean): void => {
                 this.hexGrid?.setVisible(visible);
-            }, session.runtime);
+            }, session.runtime, session.personnel, (id: number): string | undefined => session.config.getCity(id)?.name);
             this.ui.openPrefab(view, session.gameMain);
             this.mainView = view;
             this.worldCamera = camera;
@@ -107,7 +111,7 @@ export class GameSceneBootstrap extends Component {
             this.skipNextTick = false;
             return;
         }
-        this.session?.runtime.update(deltaTime);
+        this.session?.runtime.update(deltaTime, this.settlePersonnelDay);
         this.mainView?.refreshTimeState();
     }
 
