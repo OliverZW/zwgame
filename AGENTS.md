@@ -21,8 +21,9 @@
 5. 新增、修改、重构或审查代码时，阅读[代码规则](.agents/rule/code.md)。
 6. 新建、修改、审查 Excel 配置表或执行 excfg 导出时，阅读 [excfg 配置表与导出](.agents/rule/excfg.md)。
 7. 涉及游戏背景、世界观、玩法或角色，查阅或维护 `.agents/gdd/` 资料，或核对功能完成度时，阅读 [GDD 资料维护规则](.agents/rule/gdd.md)及相应 GDD 资料。
-8. 涉及 Git 操作或准备交付结果时，阅读 [Git 规则](.agents/rule/git.md)。
-9. 新建、修改或审查任何 `.md` 文件时，阅读[Markdown 排版规则](.agents/rule/markdown.md)。
+8. 制作、修改或审查游戏美术图（包括界面设计图、场景底图和人物立绘）前，必须先阅读并遵循[美术图制作规范](.agents/rule/art.md)。
+9. 涉及 Git 操作或准备交付结果时，阅读 [Git 规则](.agents/rule/git.md)。
+10. 新建、修改或审查任何 `.md` 文件时，阅读[Markdown 排版规则](.agents/rule/markdown.md)。
 
 ## 交付
 

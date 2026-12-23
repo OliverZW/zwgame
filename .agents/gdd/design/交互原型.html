@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>御宇 · 北桥粮道｜美术构图原型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff1d6;background:#090f10;font:24px/1.55 "Microsoft YaHei",sans-serif;--gold:#f0d196;--ink:#112d30;--paper:#f7edd7;--red:#943223;--kai:KaiTi,STKaiti,serif}button,select,input{color:inherit;font:inherit;cursor:pointer;border:none;background:none;padding:0}button,a,select,input{outline-offset:3px}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #ecb651}button{transition:filter .2s,background-color .2s}button:hover{filter:brightness(1.18)}button:active{filter:brightness(.9)}svg{width:31px;height:31px;vertical-align:middle;flex:none}h1,h2,h3,p{margin:0}strong{font-weight:500;color:var(--gold)}header{height:48px;display:flex;align-items:center;gap:12px;padding:0 18px;font-size:14px;background:#152324;color:#a4bcb7;white-space:nowrap;overflow:auto}header b{font-weight:500;color:#f2dfbc;margin-right:auto;letter-spacing:2px}header a,header button,header select{padding:4px 11px;text-decoration:none;color:#c8d5d1;border-radius:4px}header button:hover,header .on,header select,header a:hover{background:#324746;color:#ffe1a7}#holder{position:fixed;inset:48px 0 0;display:grid;place-items:center;overflow:hidden}#game{position:absolute;transform-origin:top left;width:1920px;height:1080px;overflow:hidden;isolation:isolate}.full header{display:none}.full #holder{inset:0}#photo,.fill,#play,#marks,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#play{pointer-events:none}#play button,#play input,#play select,#play .touch{pointer-events:auto}.pure #play,#marks{display:none}.mark #marks{display:block;pointer-events:none}#marks{z-index:80;background:#02181a24}#photo{z-index:-1}.shade{background:linear-gradient(#08141460,transparent 17%,transparent 80%,#07191870);pointer-events:none}.at{position:absolute}.row{display:flex;align-items:center;gap:18px}.wide{display:flex;align-items:center;justify-content:space-between}.lacquer{background:linear-gradient(105deg,#112c2df5,#112727ed);box-shadow:0 6px 20px #03151430,inset 0 0 0 1px #dfc58465;border-radius:5px;color:var(--paper)}.top{height:64px;display:flex;align-items:center;gap:23px;padding:0 23px;font-size:23px}.top button,.inline{display:inline-flex;align-items:center;gap:10px}.top button:hover,.inline:hover,.sub:hover{color:#ffdd8d}.top svg,nav svg{color:var(--gold)}.seal{display:inline-grid;place-content:center;width:50px;height:50px;background:#953525;color:#ffedce;font:37px var(--kai);box-shadow:inset 0 0 0 3px #953525,inset 0 0 0 4px #f1cda6;border-radius:6px}.sep{height:24px;width:1px;background:#d8bf884c}.top .small{font:27px var(--kai);letter-spacing:3px;color:var(--gold)}.hot{position:absolute;cursor:pointer;border-radius:18px}.hot:hover,.hot:focus-visible{background:radial-gradient(ellipse,#ffefab36,transparent 70%)}.hot:hover:after{content:"";width:18px;height:18px;border:2px solid #ffde9d;position:absolute;top:50%;left:50%;transform:rotate(45deg);box-shadow:0 0 20px #ffe39e}.pin{position:absolute;transform:translateX(-50%);height:46px;display:flex;align-items:center;padding:0 17px;gap:10px;border-radius:3px;background:#122a2be8;box-shadow:0 4px 12px #0004;color:#fff4d8;font:27px var(--kai);letter-spacing:2px;white-space:nowrap;border-bottom:2px solid #ceaf74}.pin:after{content:"";position:absolute;bottom:-7px;background:#e2bf7e;width:10px;height:10px;left:calc(50% - 5px);transform:rotate(45deg)}.pin small{font:19px "Microsoft YaHei";color:var(--gold)}.pin.danger{background:#8b2c22f7}.pin.foreign{background:#493932ed}.pin svg{width:25px}.pin:hover,.edge:hover{background:#245051}.point{width:15px;height:15px;display:inline-block;border:2px solid #ffdfa0;transform:rotate(45deg);background:#a03d27;box-shadow:0 0 0 5px #fff3d12c}
+nav{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);display:flex;height:75px;padding:5px;gap:3px}nav button{width:139px;display:flex;align-items:center;justify-content:center;gap:12px;font:28px var(--kai);letter-spacing:2px;position:relative}nav button:first-child,nav button:last-child{width:175px}nav button.active,nav button:hover{background:linear-gradient(transparent,#58684c88);color:#ffe3a8;box-shadow:inset 0 -3px #e4c486}nav button:last-child{background:var(--red);border-radius:3px}.edge{height:60px;padding:0 22px;font:26px var(--kai);letter-spacing:2px}.mini{font-size:21px;letter-spacing:2px}.tip{position:absolute;max-width:450px;padding:14px 23px;z-index:70;font-size:22px;pointer-events:none}.tip[hidden]{display:none}.sheet{color:var(--ink);background:linear-gradient(114deg,#fff6e4fa,#eedfbcfa);box-shadow:0 12px 40px #1e190e41;border-top:5px solid #ad8555;border-radius:2px;padding:31px 38px}.sheet h2,.paper h2{font:48px var(--kai);letter-spacing:3px}.sheet strong,.paper strong{color:#923727}.sheet p{margin:15px 0;line-height:1.65}.sheet .close,.close{position:absolute;right:20px;top:15px;font-size:35px;width:45px;height:45px;line-height:40px}.close:hover{color:#c26039}.hair{height:1px;background:currentColor;opacity:.22;margin:20px 0}.act,.alt{height:61px;min-width:164px;display:inline-flex;align-items:center;justify-content:center;padding:0 24px;letter-spacing:2px;color:#fff1d0;background:linear-gradient(110deg,#ad432d,#83251e);border-radius:4px;font:28px var(--kai);box-shadow:inset 0 -2px #52212942}.alt{background:#1c393a}.thin{font-size:22px;color:#66513b}.veil{background:#06131888;position:absolute;inset:0;pointer-events:auto;z-index:15}.pop{z-index:20}.bio{width:545px;padding:38px 46px}.bio h1{font:80px var(--kai);letter-spacing:15px;margin:19px 0}.bio .role{font-size:24px;color:var(--gold);letter-spacing:6px}.bio p{font:30px/1.8 var(--kai);margin:36px 0 50px}.note{background:linear-gradient(90deg,#081619e3,transparent 40%)}.stars{color:#875924;letter-spacing:3px;font-size:24px}.attr{margin:16px 0;font-size:23px}.roster{padding:33px 50px;width:1450px;height:750px}.roster input,.roster select{border:1px solid #b1a689;border-radius:4px;padding:9px 18px;color:var(--ink);font-size:23px;background:#fffbef}.roster input{cursor:text;width:270px}.roster .wide{padding-right:36px}.talent{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.3fr 1fr;align-items:center;width:100%;text-align:left;height:87px;border-bottom:1px solid #bdb09273}.talent:hover{background:#e5d7b68f}.talent b{font:33px var(--kai)}.talent.label{height:53px;color:#725e42;font-size:21px}.talent.chosen{background:#c9d2b68f}.avatar{height:66px;width:60px;display:inline-block;background-size:400%;border-radius:50%;border:1px solid #9c8050}.smallhead{font-size:20px;letter-spacing:5px;color:var(--gold)}.speech{font:36px/1.7 var(--kai);text-shadow:0 2px 8px #000}.call{font:50px var(--kai);letter-spacing:5px}.paper{color:#292e2c;left:520px;width:880px;top:98px;text-align:center}.paper h2{font-size:62px;margin:18px 0 28px}.paper .wide{min-height:65px;border-bottom:1px solid #8a76514a}.paper .wide span:first-child{color:#795632}.paper .wide b{font-weight:500}.paper p{margin:27px 0}.paper .row{justify-content:center;gap:50px}.paper .act,.paper .alt{min-width:267px}.paper .mini{color:#913429}.step{font-size:21px;letter-spacing:3px;color:#efdcb5}.voteline{display:grid;grid-template-columns:1fr 1fr 2fr;text-align:left;padding:10px 15px;border-bottom:1px solid #9f8e6844}.voteline span:last-child{text-align:right}.voteline em{font-style:normal;color:#1c6255}.voteline em.no{color:#933e27}.zone{position:absolute;border:2px dashed var(--c);background:#08282a1a}.zone span{position:absolute;left:-2px;top:-2px;background:var(--c);color:#0e292b;padding:3px 10px;font-size:20px;white-space:nowrap}.legend{position:absolute;bottom:146px;left:49px;padding:12px 22px;background:#0b1a20f5;font-size:21px;line-height:1.7;border-left:4px solid #ffdb91}.choices button{display:flex;gap:16px;align-items:center;width:100%;padding:16px 0;text-align:left;font-size:25px;border-bottom:1px solid #ad9a7744}.choices button:hover{color:var(--red)}.choices svg{width:25px}.mark .hot{border:2px dashed #9dd9e5;border-radius:0}.mark .pin{outline:2px dashed #9dd9e5}.stamp{font:68px var(--kai);border:4px double currentColor;padding:6px 26px;transform:rotate(-6deg);display:inline-block;color:var(--red);margin:44px 0}.personPlate{background:linear-gradient(90deg,#11292a 0 33%,#11292a00 94%)}.callout{display:flex;align-items:center;gap:12px;background:#132928e6;box-shadow:0 4px 14px #0003;padding:12px 19px;border-radius:4px}.titleBar{display:flex;align-items:center;gap:18px;font:29px var(--kai);color:var(--gold)}.ink{color:var(--ink)}.roster .filters{margin:22px 0 8px}.tagged{color:var(--red)}.pitch{background:linear-gradient(transparent 66%,#110f0bbc 83%,#090f10f7)}.court .top{background:#171e1ffa}.only{display:none}
+button,.top{white-space:nowrap}.sheet{z-index:22}.veil{pointer-events:auto!important}.roster{height:728px}.roster .wide{padding-right:50px}.close{z-index:3}.paper button:hover{box-shadow:inset 0 -2px #ae8044}.legend{white-space:nowrap}.court .shade{background:linear-gradient(#08080754,transparent 18%,transparent 67%,#130e0be8)}.court .paper{color:#242522}.court .edge{background-color:#251915}.tagged{border-bottom:1px solid}.mark .hot{background:#71ecf40b}
+
+.zone span{transform:translateY(-100%);font-size:19px}.legend{font-size:19px}.courtActions{display:flex;justify-content:flex-end;gap:14px;width:500px}.courtActions button{letter-spacing:1px;font-size:24px}.court .pin{letter-spacing:1px;padding:0 11px;font-size:25px}#play:has(.roster)>:not(.roster,.veil){visibility:hidden}.roster{background:linear-gradient(115deg,#fcf4e3,#efe2c1)}.veil:has(+.roster){backdrop-filter:blur(6px)}.cue{position:absolute;top:136px;left:48px;display:flex;gap:10px;align-items:center;padding:7px 18px;font-size:22px}.note{background:linear-gradient(90deg,#071617f5,#081719ac 19%,transparent 44%)}.court .paper p.thin{color:#423227}.mark #play:has(.roster) .hot{display:none}.court .top,.court .edge{background:linear-gradient(100deg,#211915f7,#2d211cee)}
+
+.pin:has(small):after{bottom:auto;top:-6px}.pin:has(small){border-bottom:0;border-top:2px solid #ceaf74}.pin.speaking{color:#392114;background:#ffe2a2;box-shadow:0 0 0 2px #573a24,0 5px 24px #f9db8150}.pin.danger.speaking{color:#842a1c}.cue{z-index:1}.tip{white-space:normal}.tip[hidden]{display:none}.mark .sheet .close{background:none}.episode{width:565px;color:#fff2d9;text-shadow:0 2px 9px #061316da}
+.episode h2{font:62px/1.3 var(--kai);letter-spacing:4px;margin:14px 0}
+.episode p{font:28px/1.65 var(--kai);margin-bottom:26px}
+.episode .sub{font:25px var(--kai);color:#ffdf9c;border-bottom:1px solid #ffde967a;padding:10px 1px}
+.episode .row{gap:34px}.episode .smallhead{font-size:22px;letter-spacing:3px}
+.pearl{background:#122a29ec;color:#fff3d7;display:flex;align-items:center;gap:14px;box-shadow:0 5px 20px #0002;padding:8px 16px;font:25px/1.35 var(--kai);letter-spacing:1px;border-radius:4px}
+.pearl:hover{background:#1e4a4b}.pearl .point{height:12px;width:12px;background:#d1b272;box-shadow:none}
+.pearl.alert .point{background:#b83a21}
+.newsShade{background:linear-gradient(90deg,#07191c9c,transparent 45%)}
+.footShade{background:linear-gradient(transparent 53%,#07151872 68%,#05161cad 81%,#07161a85 99%)}
+.gazette{padding:28px 40px 32px;background:linear-gradient(112deg,#fdf5e4 15%,#f2e4c7 96%);font-size:24px}
+.gazette .folio{color:#875437;font-size:20px;letter-spacing:3px;display:flex;gap:22px;align-items:center;margin-bottom:10px}
+.folio button{font:23px var(--kai);color:#153f40}
+.gazette h2{font-size:43px;line-height:1.35;padding-right:17px}
+.gazette p{margin:14px 0 17px;line-height:1.65}
+.gazette .wide{border-bottom:1px solid #a2895c51;min-height:55px;gap:20px;font-size:23px}
+.gazette .wide b{font-weight:500;text-align:right}
+.gazette .wide span{color:#735435;white-space:nowrap}
+.gazette footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:22px}
+.gazette footer button{font:26px var(--kai);height:45px;color:#175052;border-bottom:1px solid #42706b86}
+.gazette footer button:hover,.folio button:hover{color:var(--red);border-color:var(--red)}
+.gazette footer button.primary{background:#193e3e;color:#fff1d1;padding:0 19px;height:50px;border-radius:3px}
+.gazette .strip{display:flex;gap:25px;align-items:center;margin:16px 0}
+.strip button{font-size:22px;color:#735438;padding:4px 0;border-bottom:2px solid transparent}
+.strip button.current{color:#972d1d;border-color:currentColor}
+.gazette .focusNumber{font:45px var(--kai);color:#973526}
+.gazette .caption{color:#705e44;font-size:21px}
+.gazette .quote{font:32px/1.65 var(--kai);margin:20px 0}
+.gazette .choices button{padding:11px 0}
+.gazette svg.chart{width:100%;height:auto;display:block}
+.gazette .track{height:8px;background:#c7b99c66;margin:12px 0 17px}.track i{display:block;height:100%;background:#2d665c}
+.gazette .twin{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:18px}.twin h3{font:31px var(--kai);color:#872f22}
+.gazette .gridrow{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;align-items:center;min-height:55px;border-bottom:1px solid #a2895c51;font-size:23px}
+.gridrow span:not(:first-child){text-align:right}.gridrow:first-child{color:#745536}
+.gazette .rowlink{width:100%;text-align:left;justify-content:space-between;display:flex;align-items:center;padding:16px 0;border-bottom:1px solid #a2895c55}
+.gazette .rowlink:hover{color:#983223}
+.gazette .rowlink b{font-weight:500}
+.gazette .rowlink small{font-size:20px;color:#695638}
+.gazette .rowlink span{display:grid}
+.mark .pearl{outline:2px dashed #9dd9e5}
+.gazette .notice{padding-left:18px;border-left:3px solid #a27544;margin-top:20px;color:#67442b;font-size:22px}
+
+.supply{padding:20px 32px}.supply .folio{margin:0 0 3px}.supply .twin{margin:9px 0 0;gap:40px}.supply .wide{min-height:44px}.supply footer{margin-top:15px}.supply .notice{margin-top:13px}.supply .gridrow{min-height:43px}.supply p{margin:7px 0}.supply .track{margin:9px 0}.supply h2{font-size:39px}.supply footer button{font-size:25px;height:46px}.priceSheet .wide{min-height:48px}.priceSheet .strip{margin:7px 0}.priceSheet .notice{margin-top:12px}.priceSheet footer{margin-top:15px}.priceSheet svg.chart{height:224px}.gazette .vital{font:32px var(--kai);color:#923727}
+</style><body>
+<header><b>御宇　／　北桥粮道</b><select id="scene" aria-label="跳转至分镜"><option value="map">天下地图</option><option value="dispatch">奏报</option><option value="bio">人物传记</option><option value="dossier">人物卷宗</option><option value="roster">人才名册</option><option value="govern">内政</option><option value="trade">经济</option><option value="forces">军事</option><option value="envoy">外交</option><option value="hall">朝会大殿</option><option value="speak">大臣建言</option><option value="write">御案拟议</option><option value="vote">六部表决</option><option value="decide">皇帝裁决</option><option value="done">待启动</option><option value="leave">退朝</option></select>
+<button data-mode="pure">纯场景</button><button data-mode="player">玩家视图</button><button data-mode="mark">设计标注</button><a href="图册.html" target="_blank">静态图册 ↗</a><button id="full" title="按 F 或 Esc，或双击空白处恢复">隐藏工具　F</button></header>
+<main id="holder"><div id="game"><img id="photo" alt=""><div id="play"></div><div id="marks"></div><div class="tip lacquer" id="tip" hidden></div></div></main>
+<script>
+const $=q=>document.querySelector(q),game=$('#game'),play=$('#play'),photo=$('#photo');
+const icons={
+山:'M2 24L11 8l6 10 4-6 9 12H2ZM7 16l5-1 3 2 M24 4a3 3 0 1 1-.1 0',
+奏:'M6 4h20v24H6z M3 4h26M3 28h26M11 10h10M11 16h10M11 22h6',
+人:'M4 27q1-7 9-9l3 6 3-6q8 2 9 9H4M10 10a6 7 0 1 0 12 0V7H10zM4 8h24M12 7V3h8v4',
+政:'M2 12Q10 11 16 4q6 7 14 8H2M5 15h22M8 15v9M14 15v9M18 15v9M24 15v9M5 25h22M2 28h28',
+钱:'M16 3a13 13 0 1 0 .1 0M11 11h10v10H11z',
+兵:'M5 4l4 1 18 19-3 3L5 8zM20 27l7-7M27 4l-4 1-6 7M11 17l-6 7 3 3 6-6M5 20l7 7M21 14l6-6V4',
+使:'M6 29V4m0 3q5-5 12-1t10 0v14q-4 4-10 0T6 20M3 28h7',
+朝:'M2 6h28M6 7v5h20V6M7 12v14M13 12v16M19 12v16M25 12v14M3 4l2-2h22l2 2',
+粮:'M2 8h4l4 13h16l4-10H8M14 10V5h9v5M11 24a2 2 0 1 1 0 4 2 2 0 1 1 0-4M24 24a2 2 0 1 1 0 4 2 2 0 1 1 0-4',
+册:'M3 6Q10 3 16 8Q22 3 29 6v20q-7-3-13 2-6-5-13-2zM16 8v20M7 12l5 1M20 13l5-1',
+层:'M2 10L16 3l14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7',
+简:'M3 7h26M3 16h26M3 25h26',上:'M18 5L7 16l11 11M7 16h21',时:'M16 3a13 13 0 1 1-.1 0M16 7v10l7 4'};
+const ic=k=>'<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>';
+const scenes={map:['天下地图','山河'],bio:['人物传记','沈砚'],hall:['朝会 · 大殿','朝堂'],speak:['大臣建言','建言'],write:['御案拟议','御案'],vote:['六部表决','朝堂'],decide:['皇帝裁决','御案'],done:['待启动','御案'],leave:['退朝','朝堂']};
+const nav=[['山','天下地图','map'],['奏','奏报','dispatch'],['人','人物','bio'],['政','内政','govern'],['钱','经济','trade'],['兵','军事','forces'],['使','外交','envoy'],['朝','召开朝会','hall']];
+let state={s:'map',p:'沈砚',popup:'',speed:'暂停',layer:'天下',paid:false,record:"",choice:'执行',filter:'全部',sort:'综合',query:'',compare:false,ballot:0,tab:0,pages:[],route:false,policy:0},trail=[],mode='player';
+const at=(x,y,txt,cls='',css='')=>'<div class="at '+cls+'" style="left:'+x+'px;top:'+y+'px;'+css+'">'+txt+'</div>',
+btn=(id,label,cls='',tip='',style='')=>'<button type="button" data-id="'+id+'" class="'+cls+'" style="'+style+'"'+(tip?' data-tip="'+tip+'" aria-label="'+tip+'"':'')+'>'+label+'</button>',
+spot=(x,y,w,h,id,tip)=>btn(id,'','hot',tip,'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px'),
+pin=(x,y,id,txt,tip,cls='')=>btn(id,txt,'pin '+cls,tip,'left:'+x+'px;top:'+y+'px'),
+bar=(x,y,txt)=>at(x,y,txt,'lacquer top'),
+act=(id,l)=>btn(id,l,'act'),alt=(id,l)=>btn(id,l,'alt'),
+part='<i class="sep"></i>',hr='<div class="hair"></div>',
+back=btn('back',ic('上'),'','返回上一步'),close=btn('close','×','close','关闭'),
+sheet=(x,y,w,content,cls='')=>at(x,y,close+content,'sheet pop touch '+cls,'width:'+w+'px'),
+choice=(pairs)=>'<div class="choices">'+pairs.map(([id,l])=>btn(id,'<span style="flex:1">'+l+'</span>›')).join('')+'</div>',
+line=(a,b)=>'<div class="wide"><span>'+a+'</span><b>'+b+'</b></div>',
+quick=(id,txt,k='简')=>at(1640,955,btn(id,ic(k)+txt,'edge lacquer inline'),'','width:232px;text-align:right'),
+sep='<span style="opacity:.65"> / </span>';
+function globalBar(){
+return bar(48,48,btn('map','<span class="seal">晟</span>','','返回天下地图')+btn('fund',ic('钱')+'150 金','','实有 150 金　已预留 60 金　可用 90 金')+part+btn('pop',ic('人')+'48,600','','境内居民 · 不含在团及在途人员')+part+btn('chance',ic('奏')+(state.paid?'0':'1')+' / 3','','提案机会 · 正式受理时消耗'))+
+bar(1430,48,'元年　三月十二'+part+btn('time',ic('时')+state.speed,'','时间控制 · 暂停及倍速')+part+btn('system',ic('简'),'','系统'))+
+'<nav class="lacquer">'+nav.map(([i,l,id])=>btn(id,ic(i)+l,id===state.s?'active':'')).join('')+'</nav>'}
+function mapView(){
+const targets=[
+[132,110,280,102,275,215,'west','<small>岐</small>西陵','西陵 · 岐国都城','foreign'],
+[52,665,340,127,226,795,'south','<small>岐</small>南泽','南泽 · 岐国辖城','foreign'],
+[1404,105,467,152,1620,258,'capital','<small>晟</small>玉京','都城 · 居民 24,000'],
+[1488,677,352,172,1653,849,'city','<small>晟</small>清河','清河 · 沈砚在任 · 居民 14,600'],
+[338,455,300,143,464,399,'army',ic('使')+'镇西军','陆衡领军 · 实员 2,000'],
+[1324,525,305,67,1465,468,'cart',ic('粮')+'粮队受阻','岐国暂未许可军需通行','danger']
+];
+let html='<div class="shade"></div><svg class="fill" viewBox="0 0 1920 1080"><path d="M1000 0Q870 170 935 224T912 353Q810 429 963 560T945 800L1070 1080" stroke="#fff5ce" stroke-opacity=".48" stroke-width="2" stroke-dasharray="6 10" fill="none"/></svg>';
+if(state.layer==='补给')html+='<svg class="fill" viewBox="0 0 1920 1080"><path d="M1640 320Q1680 422 1470 563" stroke="#53351a" stroke-width="9" fill="none"/><path d="M1640 320Q1680 422 1470 563" stroke="#ffe8a5" stroke-width="5" fill="none"/><path d="M1470 563Q1000 505 594 558" stroke="#922f21" stroke-width="6" stroke-dasharray="14 8" fill="none"/></svg>'+at(640,145,'实线　已走　　虚线　拟行，尚未获准','lacquer mini','padding:10px 24px');
+for(let [x,y,w,h,tx,ty,id,label,hint,cls] of targets){
+html+=spot(x,y,w,h,id,hint);
+if(id!==state.popup)html+=pin(tx,ty,id,label,hint,cls)
+}
+html+=spot(660,516,617,114,'bridge','北桥 · 点击查验通行')+at(911,454,btn('bridge','北 桥','inline'),'','font:32px KaiTi;text-shadow:0 2px 6px #001,0 1px 5px #001')+spot(936,899,218,70,'detour','南桥 · 比较绕行')+at(48,956,btn('layers',ic('层')+state.layer+'图层','edge inline lacquer'))+quick('fast','捷径');
+return html+globalBar()+(state.record&&!state.popup?btn('hall',ic('奏')+'北桥粮道　·　'+state.record,'cue lacquer'):'')
+}
+const people=[
+['沈砚','清河城主','在任','内政','谨慎',[3,8,7,6,4],[5,9,9,8,6],'沈砚','46% 25%','精打细算 · 一级','治城八十九日。距下一级经历门槛尚差一日。','清河的每一道渠，\n他都在图上走过。'],
+['陈靖','兵部大臣','在朝','统军','果决',[8,5,4,7,4],[9,6,6,9,5],'廷议','19% 15%','善战 · 一级','历任边军主将，今掌兵部。','营盘与粮道，\n是他开口先问的两件事。'],
+['许言','户部大臣','在朝','经济','持重',[2,6,7,5,4],[3,8,9,7,6],'廷议','92% 15%','精打细算 · 一级','在朝主管财政，主持整顿税务。','一笔军费，\n须与来日收支一同看。'],
+['杜岳','礼部大臣','在朝','外交','审慎',[3,5,4,6,7],[5,7,6,7,9],'建言','50% 23%','暂无公开专长','礼部在任，呈请北桥借道。','军粮要过河，\n还须一道通行之约。'],
+['顾川','礼部使者','在京','外交','沉着',[4,3,4,5,7],[6,6,5,7,8],'顾川','71% 5%','暂无公开专长','在京候命，拟赴岐国交涉。','行囊中留出一格，\n只待放入国书。']];
+const attributes=['统军','内政','经济','谋略','外交'];
+function bio(){
+let a=people.find(v=>v[0]===state.p);
+return '<div class="fill note"></div><div class="shade"></div>'+globalBar()+at(74,174,btn('roster',ic('册')+'人才名册　›','inline'),'')+
+at(66,295,'<div class="role">'+a[1]+'　·　'+a[2]+'</div><h1>'+a[0]+'</h1><div class="row"><strong>'+Math.max(...a[5])+' 星</strong>'+part+a[3]+'见长'+part+a[4]+'</div><p>'+a[11].replace('\n','<br>')+'</p>'+btn('dossier',ic('奏')+'展开卷宗　›','inline'),'bio')+
+(state.p==='沈砚'?spot(970,718,485,165,'dossier','展开卷宗 · 能力与任职经历')+spot(50,824,260,100,'roster','人才名册')+at(1209,789,btn('dossier','<i class="point"></i> 卷宗','inline callout mini')):'')+
+quick('fast','捷径')+at(48,956,btn('back',ic('上')+'返回','edge inline lacquer'))}
+function roster(){
+let a=state.sort,index=attributes.indexOf(a),getScore=p=>index<0?Math.max(...p[5]):p[5][index];
+let rows=people.filter(p=>(state.filter==='全部'||p[2]===state.filter)&&[p[0],p[1],p[3]].join('').includes(state.query)).sort((u,v)=>getScore(v)-getScore(u));
+let sel=(id,v,opts)=>'<select data-select="'+id+'" aria-label="'+id+'">'+opts.map(o=>'<option '+(o===v?'selected':'')+'>'+o+'</option>').join('')+'</select>';
+let ui='<div class="wide"><h2>人才名册</h2>'+btn('compare',state.compare?'返回名册':'城主人选比较','alt')+'</div><div class="row filters"><input id="q" placeholder="姓名、岗位或能力" aria-label="查找人物">任职状态 '+sel('filter',state.filter,['全部','在京','在朝','在任'])+' 排序 '+sel('sort',a,state.compare?['内政','经济']:['综合',...attributes])+btn('reset','清除条件','thin')+'</div>';
+let headers=state.compare?['候选人','原职','内政','经济','履职条件','详情']:['姓名','星级','见长','岗位','状态',a==='综合'?'详情':a];
+ui+='<div class="talent label">'+headers.map(v=>'<span>'+v+'</span>').join('')+'</div>';
+ui+=rows.map(p=>btn('person'+p[0],'<span class="row"><i class="avatar" style="background-image:url(场景/'+p[7]+'.png);background-position:'+p[8]+'"></i><b>'+p[0]+'</b></span>'+(state.compare?[p[1],p[5][1]+' 星',p[5][2]+' 星',p[0]==='沈砚'?'可留任':p[2]==='在朝'?'交接后可任':'待核对差遣','传记 ›']:[Math.max(...p[5])+' 星',p[3],p[1],p[2],index<0?'传记 ›':getScore(p)+' 星']).map(v=>'<span>'+v+'</span>').join(''),'talent'+(p[0]===state.p?' chosen':''))).join('');
+if(!rows.length)ui+='<p>无匹配人选。请调整筛选条件。</p>';
+return '<div class="veil" data-id="close"></div>'+sheet(235,171,1450,ui,'roster')}
+function dossier(){
+let a=people.find(v=>v[0]===state.p);
+return sheet(['沈砚','杜岳'].includes(state.p)?1258:598,144,613,'<div class="wide" style="padding-right:58px"><h2>'+a[0]+' · 卷宗</h2><span class="thin">潜力另列</span></div>'+hr+attributes.map((v,i)=>'<div class="attr wide"><span>'+v+'</span><span class="stars">'+'★'.repeat(a[5][i])+'☆'.repeat(10-a[5][i])+'</span><span class="thin">上限 '+a[6][i]+' 星</span></div>').join('')+hr+'<strong>'+a[9]+'</strong><p>'+a[10]+'</p>'+btn('roster','查看人才名册　›','thin'))}
+const seats=[
+['兵部','陈靖','赞成','军粮仅足四日','北桥一日不通，西岸便少一日的粮。'],
+['户部','许言','反对','宜压低对价','国库另有赔款预留，臣请再议对价。'],
+['礼部','杜岳','赞成','已有借道先例','既能借道行军，便可再议粮车通行。'],
+['吏部','林齐','赞成','顾川在京可用','使者已在京中，领命即可出发。'],
+['工部','方平','反对','行程恐有延误','往返耗时，恐怕赶不上军中用粮。'],
+['刑部','韩川','弃权','履约记录不足','可供核对的旧约太少，臣暂不置可否。']];
+const seatX=[1354,1550,586,197,391,1745];
+function court(){
+let s=state.s,n=state.ballot;
+let ui='<div class="shade"></div>'+bar(48,48,btn('hall',ic('朝')+'朝会','','查看议事情况')+part+'三月十二'+part+'Ⅱ 暂停')+
+at(1372,48,btn('attendance','机会 '+(state.paid?'0':'1')+' / 3　·　六部到齐','lacquer edge')+(s==='leave'?'':' '+btn('exit','退朝','lacquer edge')),'courtActions');
+if(s==='leave')ui='<div class="shade"></div>';
+if(s==='hall'){
+ui+=spot(1323,835,468,133,'write','御案 · 查看借道草案')+spot(510,375,167,382,'speak','杜岳 · 听取建言');
+ui+=pin(591,730,'speak','礼部建言','听杜岳陈述北桥粮道')+pin(1585,795,'write','御案草稿','请开北桥粮道');
+ui+=at(409,862,'<div class="smallhead">今日议事　／　暂无临期待决</div><div class="call">北桥粮队受阻</div>')+at(990,887,act('speak','听取建言　›'));
+ui+=at(48,960,btn('queue',ic('册')+'议事簿','inline edge lacquer'))+quick('fast','捷径');
+}else if(s==='speak'){
+ui+='<div class="fill pitch"></div>'+at(112,912,'礼部大臣　杜岳','titleBar')+at(108,959,'“军已渡河，粮车尚在东岸。请遣顾川，向岐国另议粮道。”','speech')+at(1502,928,act('write','展开奏折　›'))+at(50,137,btn('write','跳过陈述  ›','lacquer edge'));
+ui+=spot(728,674,466,169,'write','查看原案');
+}else if(s==='write'){
+ui+=at(520,98,'<div class="mini">礼 部 奏 请　 ·　 普 通 案</div><h2>请开北桥粮道</h2>'+
+line('交涉对象','岐国　／　使者 顾川')+line('通行范围','仅限镇西军粮队　·　北桥东岸至西岸')+line('许可期限','三月十六 至 三月三十')+line('对价上限',btn('budget','20 金　﹀','tagged'))+line('办结条件','签订授权范围内的通行协议')+
+'<p>顾川在京，无须交接。可用 90 金，按上限支付后余 70 金。<br>最快十六日获准，军粮仅余四日，交涉可能延误。</p><div class="row">'+alt('speak','复听建言')+act('vote','提请表决')+'</div><p class="thin">正式受理消耗 1 次提案机会</p>','paper');
+}else if(s==='vote'){
+let [min,name,v,reason,quote]=seats[n];
+ui+='<div class="fill pitch"></div>'+at(800,48,btn('decide','跳过演出　查看总票 ›','lacquer edge'));
+seats.forEach(([m,a,v],i)=>{ui+=spot(seatX[i]-76,366,152,341,'seat'+i,m+' '+a+' · '+v+' 1票')+pin(seatX[i],718,'seat'+i,m+' '+v,m+' '+a+' · '+v+' 1票',(v==='反对'?'danger':'')+(n===i?' speaking':''))});
+ui+=at(79,858,'<div class="titleBar">'+min+'　'+name+sep+v+' 1 票</div><div class="speech">“'+quote+'”</div>')+
+at(1442,880,'<div class="row"><span>'+String(n+1).padStart(2,'0')+' / 06</span>'+act(n===5?'decide':'seat'+(n+1),n===5?'汇总票数':'下一席　›')+'</div>');
+}else if(s==='decide'){
+ui+=at(520,98,'<div class="mini">北桥借道案　·　待君主裁决</div><h2>六票赞成　通过</h2><p style="margin:17px 0">普通案门槛 5 票　·　含君主 3 票　·　共 9 票</p>'+
+seats.map(([m,a,v,r],i)=>'<div class="voteline">'+btn('seat'+i,m+'　'+a)+'<em class="'+(v==='反对'?'no':'')+'">'+v+'　1 票</em><span>'+r+'</span></div>').join('')+
+'<p>对价上限 20 金，尚未实付。批准后待启动，恢复时间再复核。</p><div class="row">'+alt('drop','放弃本案')+act('approve','执行本案')+'</div>','paper');
+}else if(s==='done'){
+let yes=state.choice==='执行';
+ui+=at(520,158,'<div class="mini">北桥粮道　／　裁决记录</div><h2>请开北桥粮道</h2><div class="stamp">'+(yes?'准 奏':'作 罢')+'</div><h3>'+(yes?'待启动　·　顾川尚未出发':'本案已结束')+'</h3><p>'+(yes?''+(state.speed==='暂停'?'退朝后仍暂停，等待恢复时间再复核使者与授权。':'退朝后恢复原时钟，再核对使者与授权。')+'<br>尚未实付，粮队仍在北桥东岸。':'保留表决结果，本案不再启动。<br>已消耗的提案机会不返还。')+'</p><div class="row">'+act('leave','退 朝')+'</div>','paper');
+}else{
+ui+='<div class="fill pitch"></div>'+at(106,860,'<div class="smallhead">朝 会 已 毕</div><div class="call">'+(state.choice==='执行'?'北桥借道案待启动':'本次议事结束')+'</div><div>退朝恢复入朝前的时间状态　·　'+state.speed+'</div>')+at(1452,906,act('returnMap','回到天下地图'))}
+return ui}
+const cards={
+cart:['粮队停在东岸','岐国的许可只涵盖军团。镇西军余粮可支 4 日。',[['treaty','核对通行范围'],['forces','查补给路线'],['hall','带入朝会']]],
+bridge:['北桥','岐国控制渡河段。军团已过桥，粮车仍在东岸。',[['cart','定位粮队'],['treaty','查看许可']]],
+army:['镇西军','西岸驻营　·　主将陆衡<br>实员 2,000　余粮 800　日耗 200',[['forces','前往军营'],['cart','追查补给'],['treaty','查验通行']]],
+treaty:['北桥借道','军团及使者可通行。军需与协议货物未获许可。尚未发现实际封锁。',[['envoy','查看外交条款'],['hall','请议粮道'],['cart','返回粮队']]],
+report:['兵部呈报','三月十二　·　重要　·　已核实<br>北桥运粮中断，暂无答复期限。',[['cart','定位北桥'],['hall','听取建言']]],
+city:['清河','晟国　·　居民 14,600<br>城主沈砚在任，民心 62.0。',[['shen','查看城主传记'],['trade','前往粮市'],['govern','清河内政']]],
+market:['清河粮市','粮价 1.20 金，比基准高 20%。居民实购 900，需求 1,000。',[['city','查看清河'],['shen','查看城主']]],
+capital:['玉京 · 都城','晟国　·　居民 24,000<br>北桥粮队的供给城。',[['hall','召开朝会'],['city','查看清河']]],
+west:['西陵 · 岐都','公开位置　·　双方和平<br>岐国国库与驻军详情未知。',[['treaty','查看许可']]],
+south:['南泽','岐国城池　·　南桥西侧<br>居民与守军人数未知。',[['detour','查看南桥']]],
+detour:['南桥绕行','南桥同样经过岐境，粮车仍需借道许可。',[['cart','返回北桥']]],
+fund:['国库','实有 150 金　·　预留赔款 60 金<br>可动用 90 金。',[]],
+pop:['境内居民','玉京 24,000　清河 14,600<br>云津 10,000　合计 48,600',[]],
+chance:['提案机会','受理时扣 1 次。每 3 个游戏日补 1 次，最多 3 次。朝会期间暂停恢复。',[['hall','进入朝会']]],
+time:['时间控制','这里只预览时钟样式。',[['speed暂停','暂停'],['speed1×','1 倍速'],['speed2×','2 倍速'],['speed4×','4 倍速']]],
+system:['御宇','山河卷　·　晟国',[['map','天下地图'],['roster','人才名册'],['hall','朝会']]],
+layers:['地图图层','选择要看的局势。',[['layer天下','天下形势'],['layer补给','粮队路线']]],
+attendance:['六部到齐','在任 6 人，出席 6 人。此案无人回避，君主固定 3 票赞成。<br>机会恢复还需 2 日。',[]],
+queue:['议事簿','无临期事项　·　暂无待裁决<br>下次恢复还需 2 日。',[['speak','六部建言　北桥粮队受阻'],['write','个人草案　请开北桥粮道'],['attendance','核对席位与提案机会']]],
+budget:['对价预检','可用 90 金，提案只授权上限。',[['close','保留 20 金上限'],['blocked','试看 100 金超支']]],
+blocked:['超出可用预算','缺口 10 金。保留原草案，本次不扣机会。',[['close','返回 20 金原案']]],
+drop:['放弃本案？','保留表决记录，不再派使。已消耗的提案机会不退还。',[['abandon','确认放弃'],['close','返回裁决']]],
+exit:['退出朝会','返回地图并恢复原时钟。尚未裁决的议案不会启动。',[['returnMap','确认退朝'],['close','继续议事']]]
+};
+// 五个一级场景。对象坐标与原画分开，所有文字、热区与路线按 1920 × 1080 排版。
+const chapters={"dispatch":["奏报","军函"],"govern":["内政","清河"],"trade":["经济","粮市"],"forces":["军事","军营"],"envoy":["外交","备使"]};
+Object.assign(scenes,chapters);
+const shortcuts={
+ dispatch:[['letter','北桥军函'],['register','事项簿'],['realm','天下概览'],['intel','情报与核查'],['trace','裁决追踪']],
+ govern:[['yamen','城主与地方'],['public','民心与治安'],['direction','治理方向'],['officials','六部任职'],['reform','改革与政策']],
+ trade:[['price','粮价与实购'],['storehouse','公仓与赈济'],['works','生产与商路'],['cash','国库与月结'],['buy','采购预检']],
+ forces:[['muster','兵员与编制'],['food','军团实粮'],['convoy','粮队行程'],['orders','任务与指挥'],['battle','战况与战损']],
+ envoy:[['ties','岐国关系'],['pass','借道与许可'],['messenger','使者与行程'],['terms','拟议条件'],['honor','协议履约']]
+};
+const entry=(x,y,id,label,warning=false)=>at(x,y,btn(id,'<i class="point"></i>'+label,'pearl'+(warning?' alert':'')));
+const story=(x,y,kicker,title,copy,links)=>at(x,y,'<div class="smallhead">'+kicker+'</div><h2>'+title+'</h2><p>'+copy+'</p><div class="row">'+links.map(([id,l])=>btn(id,l+'　›','sub')).join('')+'</div>','episode');
+function chapterView(s){
+ const quiet=state.popup&&panels[state.popup];
+ let art='',hits='',ui='';
+ const target=(x,y,w,h,id,label)=>hits+=spot(x,y,w,h,id,label);
+ if(s==='dispatch'){
+  art='<div class="fill newsShade"></div>';
+  target(768,503,813,377,'letter','启封 · 查看兵部原报');
+  target(52,753,433,172,'register','翻阅其他事项');
+  ui=story(90,268,'兵部　／　三月十二　·　重要','北桥军粮受阻','镇西军尚有四日粮。<br>车在东岸，军在西岸。',[['letter','启封阅奏'],['register','事项簿']])+entry(121,769,'realm','天下概览');
+ }else if(s==='govern'){
+  art='<div class="fill footShade"></div>';
+  target(140,270,518,306,'yamen','清河官署 · 城主沈砚');
+  target(797,393,449,218,'public','街市 · 核对民生压力');
+  target(1477,166,305,221,'security','城门 · 巡防与治安');
+  target(265,631,368,119,'trade','从码头前往粮市');
+  ui=entry(303,217,'yamen','清河官署')+entry(933,341,'public','市井民情')+entry(1532,391,'security','城防巡察')+entry(433,683,'trade','前往粮市')+
+  at(83,783,'<div class="smallhead">内政　／　城主　沈砚</div><h2>清河</h2>','episode')+
+  at(347,833,btn('direction','均衡发展　›','sub')+part+'民心　62.0'+part+'治安　71.0','row','font-size:26px;text-shadow:0 2px 8px #06181b');
+ }else if(s==='trade'){
+  art='<div class="fill footShade"></div>';
+  target(193,477,435,384,'price','木斗 · 查看粮价及居民实购');
+  target(1313,433,526,345,'works','码头 · 查看产业与商路');
+  target(850,838,463,108,'cash','秤杆 · 核对国库与税收');
+  target(61,708,215,193,'storehouse','仓粮 · 查可用余量');
+  ui=entry(166,702,'storehouse','清河公仓')+entry(1564,744,'works','商路')+entry(948,799,'cash','财政')+
+  at(78,801,'<div class="smallhead">清河粮市　／　三月十一日结</div><div class="row"><h2>粮价 1.20 金</h2>'+btn('price','高于基准 20%　›','sub')+'</div>','episode','width:740px');
+ }else if(s==='forces'){
+  art='<div class="fill footShade"></div>';
+  target(190,321,430,448,'muster','主将陆衡 · 查看镇西军编制');
+  target(600,403,836,133,'convoy','北桥 · 查验补给路径');
+  target(1476,358,390,127,'convoy','东岸粮车 · 查看未抵达原因');
+  target(1514,137,338,112,'origin','玉京 · 指定供给城');
+  ui=entry(287,709,'muster','镇西军')+entry(1554,282,'convoy','粮队受阻',true)+entry(912,552,'route','查看粮道')+
+  at(87,794,'<div class="smallhead">北桥西岸　／　陆衡领军</div><div class="row"><h2>余粮四日</h2>'+btn('food','核对军需　›','sub')+'</div>','episode');
+  if(!quiet&&state.route||state.popup==='convoy'||state.popup==='origin'){
+   art+='<svg class="fill" viewBox="0 0 1920 1080"><path d="M1754 241Q1866 291 1839 363L1554 437" stroke="#49351e" stroke-width="10" fill="none"/><path d="M1754 241Q1866 291 1839 363L1554 437" stroke="#ffe5a3" stroke-width="5" fill="none"/><path d="M1554 437Q1040 376 550 465" fill="none" stroke="#972f1c" stroke-width="6" stroke-dasharray="16 10"/><circle cx="1554" cy="437" r="10" fill="#922e1c" stroke="#f7e4bc" stroke-width="3"/></svg>';
+   ui=entry(238,670,'muster','西岸军营')+entry(1455,286,'convoy','东岸停驻',true)+entry(1486,168,'origin','玉京')+entry(780,167,'route','实线已走　虚线拟行　× 收起')+entry(88,825,'food','余粮四日');
+  }
+ }else{
+  art='<div class="fill newsShade"></div>';
+  target(1283,149,400,361,'messenger','顾川 · 查看出使安排');
+  target(1080,622,592,274,'terms','国书匣 · 查看拟议条件');
+  target(362,774,620,165,'pass','舆图 · 查验四类通行许可');
+  ui=story(83,262,'礼部　／　双方和平','岐国借道','军团可以过桥。<br>现有约书未列军需与兵员。',[['ties','往来记录'],['pass','查阅旧约']])+
+  entry(540,833,'pass','北桥舆图')+entry(1398,431,'messenger','使者　顾川')+entry(1154,796,'terms','借道草案');
+ }
+ return '<div class="shade"></div>'+art+(quiet?'':hits+ui)+globalBar()+at(48,956,btn('back',ic('上')+'返回','edge inline lacquer'))+quick('fast','捷径');
+}
+function chapterMarks(s,zone,avoid){
+ const guides={
+ dispatch:[[74,254,548,397,'署名、日期与阅奏入口'],[743,505,924,365,'朱绳与双手 · 先见军函'],[1307,147,221,256,'留出驿吏视线']],
+ govern:[[68,771,1066,156,'城名与现行治理方向'],[1245,352,321,156,'保留桥拱和水道'],[288,630,319,116,'粮市入口与码头对位']],
+ trade:[[62,793,661,137,'最近日结 · 粮价与基准'],[275,493,260,274,'米粒与木斗'],[632,182,379,474,'买粮人的眼神']],
+ forces:[[71,782,621,145,'实粮天数 · 详情下钻'],[575,396,889,151,'保留整座桥 · 实线与虚线独立绘制'],[1482,362,378,111,'未过桥的粮队']],
+ envoy:[[71,244,569,424,'现行许可与待议缺口'],[1302,141,304,227,'使者目光'],[1084,605,614,280,'空匣 · 尚未签约']]
+ };
+ guides[s].forEach((r,i)=>(i===0?zone:avoid)(...r));
+ zone(352,957,1216,75,'一级导航 · 跨场景同位');
+}
+
+// 每次只展示当前查阅的一页。详情保留来源与回看路径，不写入存档。
+const rows=(...pairs)=>pairs.map(a=>line(...a)).join('');
+const table=arr=>arr.map(a=>'<div class="gridrow">'+a.map(v=>'<span>'+v+'</span>').join('')+'</div>').join('');
+const note=t=>'<div class="notice">'+t+'</div>';
+const para=t=>'<p>'+t+'</p>';
+const span=t=>'<span class="focusNumber">'+t+'</span>';
+const track=n=>'<div class="track"><i style="width:'+n+'%"></i></div>';
+const spread=(l,r)=>'<div class="twin"><div>'+l+'</div><div>'+r+'</div></div>';
+const links=arr=>arr.map(([id,t,sub])=>btn(id,'<span><b>'+t+'</b><small>'+sub+'</small></span>›','rowlink')).join('');
+const strip=(items,index)=>'<div class="strip">'+items.map((v,i)=>btn('tab'+i,v,index===i?'current':'')).join('')+'</div>';
+const left=[61,165,625],right=[1212,167,650],center=[400,165,1120],low=[733,560,1120];
+function folio(title,html,actions=[],box=left){
+ const [x,y,w]=box;
+ const prev=state.pages.length?btn('previous','‹ 上页'):'';
+ const header='<div class="folio">'+prev+chapters[state.s][0]+'　／　三月十二</div>';
+ const buttons=actions.map(([id,t],i)=>btn(id,t+(i?' ›':''),i?'':'primary')).join('');
+ return '<div class="veil" data-id="close" style="background:'+(w>950&&y<300?'#07191c70':'#051d230d')+'"></div>'+sheet(x,y,w,header+'<h2>'+title+'</h2>'+html+(buttons?'<footer>'+buttons+'</footer>':''),'gazette'+(box===low?' supply':'')+(state.popup==='price'?' priceSheet':''));
+}
+const policies=[
+ ['安抚民生','民心日常恢复 +1','治安恢复不变。粮价和实购缺口仍需单独处理。'],
+ ['重视农业','农田生产批量 +10%','民心和治安日常恢复各减 0.2。增产还需农田正常开工。'],
+ ['发展工商','工坊生产批量 +10%','两项日常恢复各减 0.2。先核对原料与销路。'],
+ ['军事重镇','征募比例修正 +10%','两项日常恢复各减 0.2。实招另查人口、军粮和授权。'],
+ ['整顿治安','治安日常恢复 +1','民心恢复不变。城防与驻军仍由军事指挥链安排。']
+];
+function graph(){
+ let prices=[1.00,1.04,1.02,1.09,1.13,1.16,1.20];
+ let pts=prices.map((v,i)=>[35+i*93,159-(v-1)*570]);
+ return '<svg class="chart" viewBox="0 0 630 218" role="img" aria-label="清河粮价由三月五日一金涨至十一日一点二金"><path d="M20 159H610" stroke="#a07e53" stroke-width="2" stroke-dasharray="6 6"/><polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#245b51" stroke-width="4"/>'+pts.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+(i===6?'#a43821':'#245b51')+'"/><text text-anchor="middle" x="'+x+'" y="'+(y-17)+'" font-size="22" fill="#633a28">'+prices[i].toFixed(2)+'</text><text text-anchor="middle" x="'+x+'" y="201" font-size="21" fill="#5e503c">'+(i+5)+'日</text>').join('')+'</svg>';
+}
+const panels={
+ index:()=>folio('捷径',choice(shortcuts[state.s]),[],[1328,383,526]),
+ letter:()=>folio('北桥军粮受阻',para('兵部 · 三月十二呈报　<strong>已核实</strong>')+'<div class="quote">“镇西军已过北桥。粮车止于东岸，所持约书未准军需通行。”</div>'+rows(['军中实粮','800 粮　／　可支 4 日'],['答复期限','无'])+note('若补给未到，现粮将耗尽。尚无实际封锁的证据。'),[['evidence','核对凭据'],['advice','各部建议'],['locate','定位桥头']]),
+ evidence:()=>folio('同一事项 · 两份凭据',links([['forces','兵部 · 西岸点粮','实有 800 粮，东岸 400 粮未交接'],['envoy','礼部 · 北桥约书','军团可过，军需未获许可']])+note('三月十二复核。两份记录相符，尚无须就数额差异调查。'),[['advice','比较建议'],['intel','情报核查']]),
+ advice:()=>folio('粮道之议',rows(['兵部','余粮四日，宜先通北桥'],['礼部','遣顾川赴岐，议军需许可'],['户部','国库另有预留，宜限对价'])+para('拟请上限 20 金。改走南桥仍须岐国许可。')+note('以上为各部意见。获准出使后仍须等双方核签。'),[['hall',state.record?'查阅裁决':'带入朝会'],['envoy','查条件'],['trace','追踪']]),
+ trace:()=>folio('北桥粮道 · '+(state.record||'待议'),rows(['提案机会',state.paid?'受理已扣 1 次':'尚未消耗'],['使者','顾川在京，尚未出发'],['本案实付','0 金'],['军需许可','尚未取得'],['实收军粮','0 粮'])+note(({待启动:'恢复运行后复核授权、人选与通路。',待裁决:'表决已通过，等待君主裁决。',已放弃:'本案已结束。未解决的补给问题仍须追踪。'})[state.record]||'读奏、拟案均不改变粮队位置。'),[['locate','回到桥头'],['hall',state.record?'查阅本案':'召开朝会']]),
+ register:()=>{
+  let tab=state.tab;
+  const all=[['letter','重要　北桥军粮受阻','兵部 · 三月十二　无答复期限'],['shortage','重要　清河粮食短缺','清河城主 · 三月十一　未补足 100 粮'],['ledger','普通　各城税款汇总','户部 · 本月累计　待入库 85 金']];
+  return folio('事项簿',strip(['全部','待处置','摘要','紧急'],tab)+(tab===3?para('今日无须限期答复的事项。'):links([all,all.slice(0,2),all.slice(2)][tab])),[['trace','追踪借道案'],['realm','天下概览']]);
+ },
+ realm:()=>folio('天下概览',links([['trade','钱粮　可动用 90 金','另有 60 金预留赔款'],['govern','民生　境内居民 48,600','清河民心 62.0，粮价高于基准'],['forces','军务　镇西军驻西岸','余粮四日，未交战'],['envoy','邦交　与岐国和平','北桥军需许可缺失']]),[['register','返回事项簿']]),
+ intel:()=>folio('北桥 · 情报核查',rows(['三月十二 · 己方点验','实粮与位置已核实'],['现行约书','适用对象已核实'],['岐国驻军及存粮','未知'],['实际封锁','未见确证'])+para('督查本国官员可查履职记录。查探外方驻军须另行授权，不能从约书推定兵力。'),[['evidence','查看凭据'],['govern','查官员履职']]),
+ shortage:()=>folio('清河粮食短缺',para('沈砚 · 三月十一日结　<strong>已核实</strong>')+rows(['居民需求','1,000 粮'],['实购','900 粮'],['已领赈济','0 粮'])+note('尚缺 100 粮。居民短缺与北桥军粮分属两件事。'),[['trade','查看粮市'],['govern','核对民心']]),
+ ledger:()=>folio('月结前 · 税款',rows(['各城累计实缴','100 金'],['损耗','15 金'],['待入库','85 金'])+note('本月尚未月结。实收时核销待入库，当前不可支用。'),[['trade','前往经济']]),
+ yamen:()=>folio('清河城署',rows(['城主','沈砚　·　在任'],['居民','14,600 人'],['治理方向','均衡发展'],['日常履职','已到任　·　无代理'])+para('沈砚治城八十九日。上次日结，粮价与缺口拖累民心。'),[['shen','查沈砚传记'],['officials','六部'],['direction','治理方向']],right),
+ public:()=>folio('民心走低',para(span('62.0')+'　较昨日 −0.4')+rows(['日常恢复','+1.35'],['食价与食品短缺','−1.75'],['实招与原治安预警','无新增压力'])+note('三月十一日结。居民少购 100 粮，市价高于基准 20%。'),[['trade','前往粮市'],['direction','比较方向'],['security','治安']]),
+ security:()=>folio('城门巡察',para(span('71.0')+'　较昨日 +0.3')+rows(['城池态势','安全'],['主官','沈砚在任'],['治安预警','无'])+para('地方常设巡防已计入日常恢复。集中改善可改议整顿治安。'),[['direction','比较治理方向'],['public','查看民心']]),
+ direction:()=>{
+  const [title,value,impact]=policies[state.tab];
+  return folio('调整清河治理方向',strip(policies.map(x=>x[0]),state.tab)+hr+spread('<h3>现行 · 均衡发展</h3>'+para('城主沈砚　／　常务支出足额')+rows(['民心日常恢复','+1.35'],['生产与征募','常规']),'<h3>拟改 · '+title+'</h3>'+para(value)+para(impact))+note('以常务支出足额、主官继续履职估算。经朝会授权并成功启动后，下一日结才启用。'),[['localDraft','查看草案'],['public','核对民情']],center);
+ },
+ localDraft:()=>folio('清河 · '+policies[state.policy][0],rows(['承办岗位','清河城主　沈砚'],['范围','清河一城　／　至三月三十'],['方向费用','0 金　不含另议政务'],['当前状态','草案　尚未受理'])+note('本城只能保留一个治理方向。到期恢复均衡发展。'),[['direction','重新比较'],['officials','查履职']],right),
+ officials:()=>folio('六部在任与履职',table([['在任者','实际履职','议事资格','代理'],...seats.map(([m,n])=>[m+'　'+n,n,'可出席','无'])])+note('本案六席可投票。沈砚为地方主官，不占六部席位。'),[['reform','查看改革'],['roster','人才名册']],center),
+ reform:()=>folio('户部 · 整顿税务',para('许言主持　／　在办')+track(50)+rows(['已完成工作量','17 / 34'],['预计剩余','10 个有效工作日'],['足额制度效果','贪腐率降低 3 个百分点'])+note('同部在办名额已占用，清查田亩暂不能并行。地方治理仍按现行方向办理。'),[['person许言','查看许言'],['officials','查六部'],['direction','地方政策']],right),
+
+ price:()=>folio('清河 · 粮食市价',strip(['近七日','上月'],state.tab)+(state.tab?para('上月暂无价格记录。'):('<div class="caption">三月　／　金每粮　　虚线为基准价 1.00 金</div>'+graph()+rows(['十一日居民需求','1,000 粮'],['当日实购','900 粮'],['未补足','100 粮'])+note('赈济按居民实领另记，不回改已结价格。'))),[['storehouse','查公仓'],['works','追查供应'],['govern','看民心']],[1110,150,745]),
+ storehouse:()=>folio('清河公仓 · 粮',rows(['本城实存','500 粮'],['其他预留　／　保留量','100　／　200 粮'],['扣除后可供安排','200 粮'])+strip(['基础赈济','市场投放','生产调拨'],state.tab)+para(['按上次缺口试算，若授权每期 80 粮，可救济 80，仍缺 20。','在居民和下游分配前补足上架缺口。仅实售部分减仓，实收款入国库。','只补指定产业原料缺口，实际投入才减仓，不并入市场成交。'][state.tab])+note('以上为互斥用量试算。当前尚无新增授权。'),[['buy','核对采购'],['price','查市价']],right),
+ works:()=>folio('清河 · 供给来源',strip(['生产','商路','建设'],state.tab)+[
+ rows(['农田','正常开工'],['本地上架','820 粮'],['外来已到','80 粮'])+para('本轮上架 900 粮，居民已全部购得。优先核对农田产能与追加供给。'),
+ rows(['云津 → 清河','水路可通'],['昨日已到','80 粮'],['另批在途','60 粮　／　预计十三日到'])+para('商会在途货物尚未上架，不能计入公仓或军中实粮。'),
+ rows(['拟扩产','清河农田'],['预算上限','40 金'],['预计工期','六个有效工作日'])+para('需先获建设授权，完成并投入经营后才增加供给。')
+ ][state.tab],[['buy','核对采购'],['price','看市价'],['govern','回清河']],right),
+ cash:()=>folio('国库 · 实有与待收',para(span('90 金')+'　可动用')+rows(['实有','150 金'],['赔款预留','60 金'],['本月实缴　／　损耗','100　／　15 金'],['待月结入库','85 金'])+note('月结前不得提前支用。预留款实际发出后，实有与预留同步减少。'),[['buy','采购预检'],['dispatch','查奏报']],right),
+ buy:()=>folio('补库采购 · 预算预检',strip(['上限 60 金','上限 100 金'],state.tab)+rows(['拟购地　／　收货仓','清河　／　清河公仓'],['当前可用','90 金'],['预计余量',state.tab?'<strong>缺口 10 金</strong>':'30 金'])+para(state.tab?'当前预算不足，保留草案，不扣提案机会。':'若按上限支出，尚余 30 金。当地采购可能抬高粮价，成交后按实际收货入仓。')+note('上限不预扣。军粮另查供给城及实际交付。'),[['cash','查国库'],['storehouse','公仓'],['forces','军粮']],right),
+ muster:()=>folio('镇西军 · 西岸驻营',spread(table([['来源','在阵','待恢复','在途'],['玉京','1,200','0','0'],['清河','800','0','0']]),rows(['主将','陆衡　／　实员 2,000 人'],['目标编制','步兵 1,600　骑兵 400'],['供给城','玉京'])),[['food','军需'],['orders','任务与调度'],['battle','战况']],low),
+ food:()=>folio('镇西军 · 四日实粮',spread(rows(['本队可用','800 粮'],['储备目标','1,600 粮'],['携行上限','2,000 粮']),rows(['驻营日耗','200 粮'],['次日确认净到货','0 粮'],['东岸待交接','400 粮　·　不计入实粮'])),[['convoy','查粮队'],['origin','查供给城'],['orders','任务']],low),
+ convoy:()=>folio('玉京　→　北桥东岸　⋯　镇西军',para('已发 400 粮　／　军团实收 0 粮。岐国尚未许可军需通行。')+note('实线已走，虚线拟行。改走南桥仍需许可，未确认实际封锁。'),[['envoy','核对借道'],['food','查军需'],['locate','定位地图'],['hall',state.record?'查阅裁决':'带入朝会']],low),
+ origin:()=>folio('指定供给城 · 玉京',rows(['北桥粮队','发出 400 粮　／　东岸待通行'],['下一次检查','行程推进或许可改变时'])+note('这批粮已出库，不再计入玉京可用量。'),[['convoy','查粮道'],['food','回军营']],low),
+ orders:()=>folio('陆衡 · 现行任务',spread(rows(['驻地','北桥西岸　／　野外'],['授权','驻守桥头']),rows(['机动安排','暂无新调令'],['权责','陆衡在位　／　未换将']))+note('改道补给仍需许可，变更任务或调兵须另议。'),[['convoy','查阻因'],['battle','战况'],['muster','编制']],low),
+ battle:()=>folio('北桥 · 未接战',spread(rows(['镇西军','驻守中'],['已确认敌对行动','无']),rows(['战场回合','暂无记录'],['本次战损','暂无战报']))+note('通行许可不足，不能据此认定敌方截粮或交战。'),[['orders','指挥任务'],['dispatch','查奏报']],low),
+ ties:()=>folio('岐国 · 双方和平',rows(['首要诉求','北桥军需通行'],['现行承诺','军团与使者可过'],['对方新意向','尚未表态'],['公开信用','履约记录不足'],['其他路径','南桥同样须获许可'])+note('岐国实际底线与库存未知。借道并不授予军事控制权。'),[['pass','查看通行'],['honor','履约'],['terms','拟议条款']]),
+ pass:()=>folio('北桥 · 东岸至西岸',para('岐国控制段　／　三月十二核对')+rows(['镇西军','已许可　·　军团已过桥'],['军需与兵员','<strong>缺许可　·　粮车停驻</strong>'],['官员与使者','顾川获准通行'],['协议货物','未授权'])+note('尚未发现实际封锁。许可变更后仍须逐段复核道路。'),[['terms','拟议补充条款'],['forces','去军营'],['locate','回地图']]),
+ messenger:()=>folio('顾川 · 在京候命',rows(['外交能力','7 星　／　无匹配专长'],['职务冲突','无须代理'],['行程预估','一日到场'],['报价准备','到场后再用两日'])+para('若十二日及时启程，预计十五日可收到首次答复。时程取决于实际到场和对方答复。')+note('未出发，国书尚未交付。'),[['terms','核对授权'],['person顾川','人物传记']]),
+ terms:()=>folio('请开北桥粮道',spread('<h3>晟国拟付</h3>'+rows(['首报拟付','12 金'],['授权上限','20 金'],['实付','0 金']),'<h3>请岐国许可</h3>'+rows(['对象','仅镇西军粮队'],['路段','北桥东岸至西岸'],['期限','三月十六至三十']))+para('使者顾川在京。军粮余四日，交涉可能赶不上补给。')+note(state.record?'朝会记录 · '+state.record+'。未取得新许可。':'未提交外方。最早十六日生效，实际以双方核签为准。'),[['hall',state.record?'查看本案':'带入朝会'],['rounds','交涉程序'],['messenger','使者行程'],['pass','查看旧约']],[82,194,1110]),
+ rounds:()=>folio('借道交涉 · 尚未报价',strip(['首次报价','反提','核签'],state.tab)+para(['顾川到场并完成准备，才可按授权向岐国报价。对方可接受、拒绝或反提。','至多一次反提，仅改一个可调条件。原报价失效，最后只能接受或拒绝。','接受相同条款后，当日日末共同复核。新约最早次日日初生效，再检查粮车能否通行。'][state.tab])+note('仅供查阅交涉程序。尚无外方答复。'),[['terms','回草案'],['honor','履约记录']]),
+ honor:()=>folio('北桥 · 约书与实绩',rows(['旧约履行','镇西军已通行'],['新增军需条款','未签约'],['拟议对价','未预留　／　未发出'],['对方实收','0 金'],['欠交','未形成给付义务'])+note('国库中的 60 金赔款预留属于其他事项，与本案无关。'),[['pass','核对许可'],['terms','查草案'],['dispatch','奏报']])
+};
+
+function chapterAction(id){
+ const s=state.s;
+ if(chapters[id]||id==='locate'){
+  if(s!==id)trail.push({...state});
+  state.s=id==='locate'?'map':id;
+  state.popup=id==='locate'?'cart':'';
+  state.route=false;state.pages=[];state.tab=0;
+ }else if(!chapters[s])return false;
+ else if(id==='route')state.route=!state.route;
+ else if(id==='previous'){
+  const prev=state.pages.at(-1);
+  state.pages=state.pages.slice(0,-1);
+  state.popup=prev[0];state.tab=prev[1];
+ }else if(id.startsWith('tab'))state.tab=+id.slice(3);
+ else if(id==='fast'||panels[id]){
+  if(id==='localDraft')state.policy=state.tab;
+  if(state.popup==='localDraft'&&id==='direction')return chapterAction('previous');
+  state.pages=panels[state.popup]?[...state.pages,[state.popup,state.tab]]:[];
+  state.tab=0;state.popup=id==='fast'?'index':id;
+ }else return false;
+ render();return true;
+}
+function overlay(){
+let p=state.popup;if(!p)return '';
+if(chapters[state.s]&&panels[p])return panels[p]();if(p==='roster')return roster();if(p==='dossier')return dossier();
+let map=state.s==='map',bio=state.s==='bio';
+let [title,content,links]=p==='fast'?['捷径','',map?[['cart','北桥粮队'],['army','镇西军'],['city','清河城'],['layers','地图图层']]:bio?[['dossier','展开卷宗'],['roster','人才名册']]:[['speak','听取建言'],['write','打开奏折'],['queue','议事簿']]]:cards[p];
+let coords={cart:[1180,125],army:[75,129],west:[108,286],south:[73,284],city:[1302,275],capital:[1300,330],market:[1302,275],bridge:[687,131],treaty:[1190,118],detour:[769,565],report:[106,199],fund:[80,125],pop:[190,125],chance:[369,125],time:[1335,120],system:[1338,120],layers:[52,580],fast:[1360,480],queue:[65,394],attendance:[1298,144]};
+if(p==='exit'&&state.paid)content='保留六席意见与总票，稍后可从地图返回裁决。尚未派使。';
+if(p==='cart'&&state.record){content+=' 本案'+state.record+'。';links=[['treaty','核对通行范围'],['hall','查阅议案']]}
+if(p==='treaty'&&state.record)links=[['hall','查阅议案'],['cart','返回粮队']];
+if(p==='treaty'&&state.record)links.unshift(['envoy','外交条款']);
+if(p==='report'&&state.record)links=[['cart','定位北桥'],['hall','查阅议案']];
+let [x,y]=coords[p]||[688,345];
+if(!map&&['city','army','market','report','treaty'].includes(p))[x,y]=[1280,145];
+return '<div class="veil" data-id="close" style="background:'+(coords[p]?'transparent':'#06131888')+'"></div>'+sheet(x,y,493,'<h2 style="font-size:40px">'+title+'</h2>'+(content?'<p>'+content+'</p>':'')+choice(links))}
+
+const initial={...state},holder=$('#holder'),tip=$('#tip'),scene=$('#scene');
+let scale=1;
+function fit(){
+ scale=Math.min(holder.clientWidth/1920,holder.clientHeight/1080);
+ game.style.cssText='left:'+((holder.clientWidth-1920*scale)/2)+'px;top:'+((holder.clientHeight-1080*scale)/2)+'px;transform:scale('+scale+')';
+ tip.hidden=true;
+}
+function marks(){
+ let s=state.s,p=state.popup;
+ const zones=[],zone=(x,y,w,h,title,c='#ffe2a1')=>zones.push(at(x,y,'<span>'+title+'</span>','zone','width:'+w+'px;height:'+h+'px;--c:'+c)),avoid=(...a)=>zone(...a,'#ffb29c');
+ if(p){
+ let el=$('.sheet');if(p==='convoy')avoid(612,355,1240,178,'西岸 ← 拟行段 ← 停驻点 ← 已走段');if(p==='terms')avoid(1291,148,311,219,'使者神态');if(p==='letter')avoid(737,491,925,394,'信函与手势');if(p==='price')avoid(177,397,740,341,'买粮与舀米的动作');zone(el.offsetLeft,el.offsetTop,el.offsetWidth,el.offsetHeight,p==='roster'?'独立名册 · 筛选条件随返回保留':p==='dossier'?'卷宗 · 视线留在人物与案卷之间':({letter:'奏文靠左 · 保留军函原物',direction:'现行与拟改并排 · 只读预估',price:'图表与供需 · 避开买粮人',convoy:'交付状态放在桥下 · 三处节点可见',terms:'两国条件对读 · 保留顾川视线'})[p]||'二级信息 · 点空白收起');
+ }else if(chapters[s]){chapterMarks(s,zone,avoid)}else if(s==='map'){
+ zone(48,48,530,64,'国库 / 居民 / 机会');zone(1430,48,419,64,'日期 / 时钟 / 系统');
+ zone(352,957,1216,75,'八个入口 · 横向位置固定');
+ avoid(648,485,630,176,'桥面保留完整 · 路线与国境独立叠加');
+ zone(1180,125,493,312,'点击粮队后展开 · 向上避让车辙');
+ }else if(s==='bio'){
+ zone(69,280,552,560,'姓名 / 职位 / 传记摘要');zone(['沈砚','杜岳'].includes(state.p)?1258:598,144,613,540,'按需展开 · 卷宗');
+ avoid(['沈砚','杜岳'].includes(state.p)?690:1130,104,602,541,'五官与视线留白');if(state.p==='沈砚')avoid(809,694,761,207,'手势与卷册');
+ }else if(s==='hall'||s==='vote'||s==='leave'){
+ avoid(702,149,515,650,'御座视线 · 保留中轴');zone(48,844,1824,188,s==='vote'?'逐席回放 · 六席票型同时可见':'下沿字幕与推进');
+ }else if(s==='speak'){
+ avoid(754,93,419,508,'保留神态');avoid(684,631,573,240,'手势与奏折');zone(90,887,1740,145,'唱名与口述 · 右手推进');
+ }else{
+ zone(510,85,900,885,'纸面排版 · 两侧器物不压字');avoid(50,180,390,680,'左侧留出案头器物');avoid(1490,180,380,680,'右侧留出案头器物');
+ }
+ return zones.join('')+at(48,122,'1920 × 1080　｜　青 · 热区　金 · 排版　朱 · 避让','legend','bottom:auto;top:0;left:612px;padding:5px 18px');
+}
+function showMode(m){
+ mode=m;
+ for(let t of ['pure','mark'])document.body.classList.toggle(t,t===m);
+ document.querySelectorAll('[data-mode]').forEach(e=>e.classList.toggle('on',e.dataset.mode===mode));
+ tip.hidden=true;
+ $('#marks').innerHTML=m==='mark'?marks():'';
+}
+function render(){
+ const s=state.s,person=people.find(a=>a[0]===state.p),asset=s==='bio'?person[7]:scenes[s][1];
+ if(photo.dataset.img!==asset){photo.src='场景/'+asset+'.png';photo.dataset.img=asset;photo.alt=asset}
+ photo.style.transform=s==='bio'&&state.p==='陈靖'?'scaleX(-1)':'';
+ document.body.classList.toggle('court',!chapters[s]&&!['map','bio'].includes(s));
+ play.innerHTML=(chapters[s]?chapterView(s):s==='map'?mapView():s==='bio'?bio():court())+overlay();
+ if(state.popup&&state.popup!=='dossier')for(let el of play.children)el.inert=!el.matches('.sheet,.veil');
+ if($('#q'))$('#q').value=state.query;
+ scene.value=['roster','dossier'].includes(state.popup)?state.popup:s;
+ showMode(mode);
+}
+function jump(id){
+ state={...initial};trail=[];
+ if(['roster','dossier'].includes(id)){state.s='bio';state.popup=id}
+ else state.s=id;
+ state.paid=['vote','decide','done','leave'].includes(state.s);state.record=['done','leave'].includes(id)?'待启动':state.paid?'待裁决':'';
+ render();
+}
+function action(id){
+ if(chapterAction(id))return;
+ let s=state.s;
+ if(id==='close'||id==='back'&&state.popup)state.popup='';
+ else if(id==='back'){
+ let last=trail.pop();
+ if(last)state={...last,speed:state.speed,filter:state.filter,sort:state.sort,compare:state.compare,query:state.query};
+ else {state.s='map';state.popup=''}
+ }else if(id==='map'||id==='returnMap'){state.s='map';state.popup='';trail=[]}
+ else if(id==='bio'||id==='shen'||id.startsWith('person')){
+ if(id!=='bio'||s!=='bio')trail.push({...state});
+ state.p=id==='shen'?'沈砚':id.startsWith('person')?id.slice(6):state.p;
+ state.s='bio';state.popup='';
+ }else if(id==='compare'){state.compare=!state.compare;state.sort=state.compare?'内政':'综合'}
+ else if(id==='reset'){Object.assign(state,{filter:'全部',query:'',sort:state.compare?'内政':'综合'})}
+ else if(id.startsWith('speed')||id!=='layers'&&id.startsWith('layer')){state[id.slice(0,5)]=id.slice(5);state.popup=''}
+ else if(id==='hall'){
+ if(chapters[s]||['map','bio'].includes(s)){state.s=state.record==='待裁决'?'decide':state.record?'done':'hall';state.popup='';state.ballot=0}
+ else state.popup=state.paid?'attendance':'queue';
+ }else if(id==='exit'&&(s==='done'||s==='leave')){state.s=s==='done'?'leave':'map';state.popup='';trail=[]}
+ else if(id==='approve'||id==='abandon'){state.choice=id==='approve'?'执行':'放弃';state.s='done';state.record=id==='approve'?'待启动':'已放弃';state.popup=''}
+ else if(id.startsWith('seat')){state.ballot=Number(id.slice(4));state.s='vote';state.popup=''}
+ else if(scenes[id]){state.s=id;state.popup='';if(id==='vote'){state.paid=true;state.record='待裁决'}}
+ else if(cards[id]||['fast','roster','dossier'].includes(id))state.popup=id;
+ render();
+}
+game.addEventListener('dblclick',e=>{if(document.body.classList.contains('full')&&!e.target.closest('button,input,select,.sheet'))full()});
+function full(){document.body.classList.toggle('full');fit()}
+document.addEventListener('click',e=>{
+ let b=e.target.closest('[data-id],[data-mode],#full');if(!b)return;
+ if(b.id==='full')full();
+ else if(b.dataset.mode)showMode(b.dataset.mode);
+ else action(b.dataset.id);
+});
+document.addEventListener('change',e=>{
+ if(e.target===scene)jump(scene.value);
+ if(e.target.dataset.select){state[e.target.dataset.select]=e.target.value;render()}
+});
+function search(e){
+ if(e.target.id!=='q'||e.isComposing)return;
+ let pos=e.target.selectionStart;state.query=e.target.value;render();$('#q').focus();$('#q').setSelectionRange(pos,pos);
+}
+document.addEventListener('input',search);
+document.addEventListener('compositionend',search);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+ if(state.popup&&mode!=='pure')action(chapters[state.s]&&panels[state.popup]&&state.pages.length?'previous':'close');
+ else if(document.body.classList.contains('full'))full();
+ else if(mode!=='player')showMode('player');
+ else if(state.s==='bio'||chapters[state.s])action('back');
+ }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches('input,select')&&e.key.toLowerCase()==='f')full();
+});
+game.addEventListener('pointerover',e=>{
+ let t=e.target.closest('[data-tip]');if(!t||e.pointerType==='touch')return;
+ let r=game.getBoundingClientRect(),x=(e.clientX-r.left)/scale,y=(e.clientY-r.top)/scale;
+ tip.textContent=t.dataset.tip;tip.hidden=false;
+ tip.style.left=Math.min(1872-tip.offsetWidth,x+21)+'px';
+ tip.style.top=(y>865?y-tip.offsetHeight-28:y+35)+'px';
+});
+game.addEventListener('pointerout',()=>tip.hidden=true);
+window.addEventListener('resize',fit);
+fit();if(chapters[location.hash.slice(1)])jump(location.hash.slice(1));else render();
+</script></body></html>
